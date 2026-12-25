@@ -1,10 +1,11 @@
+# The app's old name. Kept so new installers replace the old app instead of sitting beside it.
 appId: app.workreceipt.desktop
 electronLanguages: [en-US]
-productName: WorkReceipt
+productName: screenaware
 directories: { output: release }
 files: ["out/**", "package.json", "!node_modules/uiohook-napi/{libuiohook,src}/**", "!**/prebuilds/{darwin,linux}*/**", "!**/lib/binding/*darwin*/**"]
 # Both native modules ship N-API prebuilds, which are ABI-stable. Nothing to compile.
 npmRebuild: false
 asarUnpack: ["**/*.node", "node_modules/get-windows/**", "node_modules/uiohook-napi/**"]
 win: { target: nsis, icon: icon.ico }
-nsis: { oneClick: false, allowToChangeInstallationDirectory: true, artifactName: "WorkReceipt-Setup-${version}.${ext}" }
+nsis: { oneClick: false, allowToChangeInstallationDirectory: true, artifactName: "screenaware-Setup-${version}.${ext}" }

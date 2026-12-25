@@ -1,8 +1,8 @@
-WorkReceipt for Windows 10 and 11 (x64).
+screenaware for Windows 10 and 11 (x64).
 
 You set a task, work, and get told when you are off track or stuck. At the end you paste your work and get a receipt that checks it against your own definition of done.
 
-**Install:** download `WorkReceipt-Setup-0.1.1.exe` and run it. The installer is not signed, so Windows may warn you about an unknown publisher.
+**Install:** download `screenaware-Setup-0.2.0.exe` and run it. The installer is not signed, so Windows may warn you about an unknown publisher.
 
 **AI off** needs nothing else. You mark which apps are part of your task.
 
@@ -19,4 +19,4 @@ ollama pull qwen3-vl:4b-instruct
 - The paste check can accept a weak quote. The receipt shows each quote so you can judge.
 - The session history is stored unencrypted on your PC until you delete it.
 
-**Changed since 0.1.0:** a pause after a stuck alert no longer puts you straight back to "Stuck", and the receipt's notes come from fixed rules because the model's were unreliable.
+**Changed since 0.1.1:** the app is now called screenaware. It used to be WorkReceipt. Installing this replaces the old app and keeps your sessions and settings.

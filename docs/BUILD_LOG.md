@@ -47,3 +47,4 @@ Written as work happens, for the Vixentio multi-agent prize. Record who did what
 - The first explanation for the Ollama bug (taskkill failing) was wrong. Repeating it outside the app showed that.
 - The paste check first let 4 of 7 false criteria through. Asking about one criterion at a time and adding a sceptical second pass brought unseen cases to 0 of 6.
 - Published v0.1.0.
+- The user renamed the product from WorkReceipt to screenaware. Tested the upgrade from the real 0.1.1 installer: old app replaced, settings and encrypted key kept. Published v0.2.0.

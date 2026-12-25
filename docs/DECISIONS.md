@@ -43,6 +43,7 @@
 | 37 | The status window can't take focus | Claude | Clicking it would have made our own window the active one and stopped capture. The same alert buttons are in the main window for keyboard use |
 | 38 | On task and facing the screen, Stuck outranks Drifting | Claude | The spec's order showed a student sitting still on their own essay as Drifting, against decision 10 |
 | 39 | Receipt notes come from fixed rules, not the model | Claude | The 4b model wrote "Plan 15 min, but aim for 11 min next time", or was rejected for inventing numbers |
+| 40 | The product is called screenaware, all lowercase | User | Replaces the name in 19. The app ID keeps the old name so upgrades replace the old app, and old data is moved over |
 
 ## Corrections to the original brief
 - `uiohook-napi` is not the only native dependency. `get-windows` 10.0.0 also uses a native addon on Windows and downloads or compiles it at install (checked in the npm package, Dec 24). `uiohook-napi` 1.5.5 ships a Windows x64 binary.

@@ -1,4 +1,4 @@
-// Kill tests 2 and 3. Run with: WorkReceipt.exe --kill=native | --kill=webcam --out=<file>
+// Kill tests 2 and 3. Run with: screenaware.exe --kill=native | --kill=webcam --out=<file>
 import { app, BrowserWindow, ipcMain, powerMonitor, screen } from 'electron'
 import { writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -17,8 +17,8 @@ export async function runKill(kind: string, out: string): Promise<void> {
 
 async function native(out: string): Promise<void> {
   const r: Record<string, unknown> = { packaged: app.isPackaged, electron: process.versions.electron, node: process.versions.node }
-  const win = new BrowserWindow({ width: 640, height: 400, title: 'WorkReceipt self test' })
-  await win.loadURL('data:text/html,<title>WorkReceipt self test</title><body style="background:%2300ff00">')
+  const win = new BrowserWindow({ width: 640, height: 400, title: 'screenaware self test' })
+  await win.loadURL('data:text/html,<title>screenaware self test</title><body style="background:%2300ff00">')
   win.focus()
   await sleep(1500)
   r['hookError'] = startInput()

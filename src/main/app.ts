@@ -79,7 +79,7 @@ function lockDown(): void {
 export function showMain(): void {
   if (main) { if (main.isMinimized()) main.restore(); main.show(); main.focus(); return }
   main = new BrowserWindow({
-    width: 1040, height: 780, minWidth: 720, minHeight: 560, title: 'WorkReceipt', autoHideMenuBar: true, backgroundColor: '#dfe5e2',
+    width: 1040, height: 780, minWidth: 720, minHeight: 560, title: 'screenaware', autoHideMenuBar: true, backgroundColor: '#dfe5e2',
     webPreferences: { ...safePrefs, preload: preload('index') }
   })
   main.on('close', (e) => { if (live && !quitting) { e.preventDefault(); main?.hide() } })
@@ -93,7 +93,7 @@ function showHud(): void {
   hud = new BrowserWindow({
     ...HUD, x: hudAt.x, y: hudAt.bottom - HUD.height, frame: false, transparent: true, resizable: false, alwaysOnTop: true,
     // Clicking it must not take focus from the work window, or capture would stop.
-    skipTaskbar: true, focusable: false, show: false, maximizable: false, fullscreenable: false, title: 'WorkReceipt',
+    skipTaskbar: true, focusable: false, show: false, maximizable: false, fullscreenable: false, title: 'screenaware',
     webPreferences: { ...safePrefs, preload: preload('index') }
   })
   hud.setAlwaysOnTop(true, 'screen-saver')
@@ -125,9 +125,9 @@ function setTray(): void {
   tray ??= new Tray(icon)
   tray.removeAllListeners('click')
   tray.on('click', showMain)
-  tray.setToolTip(live ? (live.paused ? 'WorkReceipt: paused' : 'WorkReceipt: session running, watching the active window') : 'WorkReceipt: not watching')
+  tray.setToolTip(live ? (live.paused ? 'screenaware: paused' : 'screenaware: session running, watching the active window') : 'screenaware: not watching')
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Open WorkReceipt', click: showMain },
+    { label: 'Open screenaware', click: showMain },
     ...(live ? [{ label: `${live.paused ? 'Resume' : 'Pause'} (Ctrl+Alt+P)`, click: togglePause }, { label: 'End session', click: requestEnd }] : []),
     { type: 'separator' as const },
     { label: 'Quit', click: () => { quitting = true; app.quit() } }
@@ -166,7 +166,7 @@ async function start(c: Contract): Promise<void> {
   s.on('problem', (e) => console.error('session:', e instanceof Error ? e.message : e))
   s.on('approval', () => { showMain() })
   s.on('alert', (a: { streak: number; text: string }) => {
-    if (a.streak >= 2 && Notification.isSupported()) new Notification({ title: 'WorkReceipt', body: a.text, silent: true }).show()
+    if (a.streak >= 2 && Notification.isSupported()) new Notification({ title: 'screenaware', body: a.text, silent: true }).show()
   })
   s.start()
   showHud()
@@ -238,10 +238,10 @@ function handlers(): void {
   h('receipt', (id: number) => store.receipt(id))
   h('deleteSession', (id: number) => { if (id === live?.id) throw new Error('End the session first.'); store.delete(id); if (ended?.id === id) ended = null })
   h('deleteAll', () => { if (live) throw new Error('End the session first.'); store.deleteAll(); ended = null })
-  h('exportJson', async (id: number) => save(`workreceipt-${id}.json`, 'JSON', 'json', () => Buffer.from(JSON.stringify(store.exportSession(id), null, 2))))
+  h('exportJson', async (id: number) => save(`screenaware-${id}.json`, 'JSON', 'json', () => Buffer.from(JSON.stringify(store.exportSession(id), null, 2))))
   h('exportImage', async (r: Electron.Rectangle) => {
     const png = (await main!.webContents.capturePage(r)).toPNG()
-    return save('workreceipt.png', 'PNG image', 'png', () => png)
+    return save('screenaware.png', 'PNG image', 'png', () => png)
   })
   ipcMain.on('hud-height', (e, n: number) => {
     if (!hud || e.sender !== hud.webContents) return
@@ -262,7 +262,7 @@ async function save(name: string, label: string, ext: string, data: () => Buffer
 }
 
 export function startApp(): void {
-  store = new Store(dataFile('workreceipt.sqlite'))
+  store = new Store(dataFile('screenaware.sqlite'))
   lockDown()
   handlers()
   setTray()

@@ -21,7 +21,7 @@ function App() {
   }, [])
   const home = () => go({ at: live ? 'live' : 'contract' })
   return <div className="app">
-    <nav className="top"><strong>WorkReceipt</strong>
+    <nav className="top"><strong>screenaware</strong>
       <button className="plain" onClick={home}>{live ? 'Session' : 'New session'}</button>
       <button className="plain" onClick={() => go({ at: 'history' })}>Receipts</button>
       <button className="plain" onClick={() => go({ at: 'settings' })}>Settings and privacy</button></nav>

@@ -1,4 +1,4 @@
-# WorkReceipt
+# screenaware
 
 A Windows desktop app that watches your screen during a work session you start, compares what you are doing with the task you declared, notices when you are off track or stuck, and ends with a receipt: claimed time, focused time, and output checked against your own definition of done.
 
@@ -13,7 +13,7 @@ To build it yourself you need Node 22.12+:
 ```
 npm install
 npm run pack
-release\win-unpacked\WorkReceipt.exe
+release\win-unpacked\screenaware.exe
 ```
 
 AI off works with nothing else installed. For local AI, install [Ollama](https://ollama.com) 0.40 or newer and run `ollama pull qwen3-vl:4b-instruct` (3.3 GB). The app starts its own Ollama process so it can use an Intel integrated GPU, which stock Ollama skips.

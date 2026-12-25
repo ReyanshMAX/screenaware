@@ -1,7 +1,7 @@
 {
-  "name": "workreceipt",
-  "productName": "WorkReceipt",
-  "version": "0.1.1",
+  "name": "screenaware",
+  "productName": "screenaware",
+  "version": "0.2.0",
   "description": "Checks what is on your screen against the task you declared, and ends with a receipt.",
   "author": "Reyansh Rastogi",
   "private": true,

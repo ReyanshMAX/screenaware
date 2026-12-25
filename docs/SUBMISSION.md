@@ -3,12 +3,12 @@
 Draft copy. Every claim here has a test behind it, listed at the bottom. Items marked TODO need the user.
 
 ## One line
-WorkReceipt checks what is on your screen against the task you set, tells you when you are off track or stuck, and ends with a receipt for the work.
+screenaware checks what is on your screen against the task you set, tells you when you are off track or stuck, and ends with a receipt for the work.
 
 ## Description
 I sat down for two hours. How much of that was work?
 
-WorkReceipt is a Windows app for students working alone. You write one sentence about your task and what "done" means. While you work, a vision model on your own laptop looks at the window in front and judges whether it serves that task. A calculus video counts as work if you are studying calculus. A guitar lesson does not.
+screenaware is a Windows app for students working alone. You write one sentence about your task and what "done" means. While you work, a vision model on your own laptop looks at the window in front and judges whether it serves that task. A calculus video counts as work if you are studying calculus. A guitar lesson does not.
 
 It treats two problems differently. If you drift, it names what it saw: "Off task about 90s (YouTube)". If you are on the task but the screen has not moved, it says so instead of calling you distracted.
 

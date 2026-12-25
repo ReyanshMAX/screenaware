@@ -1,8 +1,8 @@
 # Status
 
-Updated Dec 24, 7:45pm PT. About 42 hours to the GenHacks deadline (Dec 26, 2pm PT).
+Updated Dec 24, 11pm PT. About 39 hours to the GenHacks deadline (Dec 26, 2pm PT).
 
-**Installer:** [v0.1.1](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.1.1), public, unsigned.
+**Installer:** [v0.2.0](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.2.0), public, unsigned. Renamed from WorkReceipt to screenaware.
 
 | Phase | State |
 |---|---|

@@ -1,5 +1,5 @@
 // Turns a recorded status stream and its receipt into replay/sample.json.
-// node replay/make-sample.mjs <record.jsonl> <workreceipt.sqlite>
+// node replay/make-sample.mjs <record.jsonl> <screenaware.sqlite>
 import { readFileSync, writeFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { buildReceipt } from '../src/shared/receipt.ts'

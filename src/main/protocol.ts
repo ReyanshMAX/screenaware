@@ -2,7 +2,7 @@ import { net, protocol } from 'electron'
 import { join, normalize, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-export const ORIGIN = 'app://workreceipt'
+export const ORIGIN = 'app://screenaware'
 const root = join(import.meta.dirname, '../renderer')
 
 export function registerScheme(): void {

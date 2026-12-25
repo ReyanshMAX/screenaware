@@ -1,4 +1,4 @@
-# WorkReceipt
+# screenaware
 
 Windows Electron app. Watches the screen during a session the user starts, detects off-track and stuck, ends with a receipt. Local AI via Ollama by default.
 
@@ -16,7 +16,7 @@ Both `get-windows` and `uiohook-napi` are native modules. Test them in a package
 - `npm test`, `npm run typecheck`
 - `npm run pack`: unpacked app in `release/win-unpacked`. `npm run dist`: installer.
 - `npm run replay`: static web replay in `dist-replay`.
-- `WorkReceipt.exe --kill=native --out=<file>` and `--kill=webcam --out=<file>`: kill tests 2 and 3.
+- `screenaware.exe --kill=native --out=<file>` and `--kill=webcam --out=<file>`: kill tests 2 and 3.
 - `node kill-tests/run.mjs <model> <dev|images|pairs> [port]`: kill test 1. `python kill-tests/capture.py` rebuilds its images off-screen.
 - Dev only: `WR_SIM=<steps.json>` plays staged windows into the real loop. `WR_RECORD=<file>` records the status stream.
 
