@@ -30,12 +30,18 @@ function findExe(): string | null {
  */
 export function ensureOllama(custom: string): Promise<string> {
   // The start screen's check and Start can overlap. Two launches would fight over the port and we would track the loser.
-  starting ??= ensure(custom).finally(() => { starting = null })
-  return starting
+  if (starting) return starting
+  const p: Promise<string> = ensure(custom).finally(() => { if (starting === p) starting = null })
+  starting = p
+  return p
 }
 let starting: Promise<string> | null = null
+/** Goes up on every stop, so a launch that is still under way knows it is no longer wanted. */
+let stops = 0
 
 async function ensure(custom: string): Promise<string> {
+  const at = stops
+  const wanted = () => { if (at !== stops) throw new Error('Local AI was switched off.') }
   if (custom) {
     const url = assertLoopback(custom)
     if (await alive(url)) return url
@@ -44,6 +50,7 @@ async function ensure(custom: string): Promise<string> {
   if (await alive(MANAGED_URL)) return MANAGED_URL
   const exe = findExe()
   if (!exe) throw new Error('Ollama is not installed. Install it from ollama.com, or turn AI off.')
+  wanted()
   const mine = spawn(exe, ['serve'], {
     windowsHide: true, stdio: 'ignore',
     env: { ...process.env, OLLAMA_HOST: `127.0.0.1:${PORT}`, OLLAMA_IGPU_ENABLE: '1', OLLAMA_NO_CLOUD: '1' }
@@ -54,6 +61,7 @@ async function ensure(custom: string): Promise<string> {
   mine.on('exit', gone)
   for (let i = 0; i < 40; i++) {
     await new Promise((r) => setTimeout(r, 500))
+    wanted()
     if (await alive(MANAGED_URL)) return MANAGED_URL
   }
   stopOllama()
@@ -81,6 +89,8 @@ export async function restartOllama(custom: string): Promise<boolean> {
 
 /** Stops only the process this app started, including its model runner. */
 export function stopOllama(): boolean {
+  stops++
+  starting = null
   if (!child?.pid) return false
   spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true })
   child = null
