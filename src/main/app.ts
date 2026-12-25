@@ -82,7 +82,8 @@ function showHud(): void {
   const a = screen.getPrimaryDisplay().workArea
   hud = new BrowserWindow({
     ...HUD, x: a.x + a.width - HUD.width - 16, y: a.y + a.height - HUD.height - 16, frame: false, transparent: true, resizable: false, alwaysOnTop: true,
-    skipTaskbar: true, focusable: true, show: false, maximizable: false, fullscreenable: false, title: 'WorkReceipt',
+    // Clicking it must not take focus from the work window, or capture would stop.
+    skipTaskbar: true, focusable: false, show: false, maximizable: false, fullscreenable: false, title: 'WorkReceipt',
     webPreferences: { ...safePrefs, preload: preload('index') }
   })
   hud.setAlwaysOnTop(true, 'screen-saver')

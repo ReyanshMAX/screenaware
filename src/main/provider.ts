@@ -65,6 +65,8 @@ export function parseClassification(raw: string): Classification | null {
 }
 
 const obj = (properties: Schema): Schema => ({ type: 'object', properties, required: Object.keys(properties) })
+/** Several times the worst frame seen (93s cold on 8b). Overridable for tests. */
+const FRAME_TIMEOUT = Number(process.env['WR_FRAME_TIMEOUT']) || 150000
 export const CHUNK = 6000
 export const MAX_CHUNKS = 6
 
@@ -79,15 +81,15 @@ export class Provider {
     for (let i = 0; i < 2; i++) {
       try { const v = parse(await this.send(a)); if (v !== null) return v } catch (e) {
         err = e
-        // A runner that hangs on the GPU stays hung. Restart it before trying again.
-        if (e instanceof Error && e.name === 'TimeoutError') await this.recover?.().catch(() => {})
+        // A runner that hangs on the GPU stays hung, and a server that died stays dead. Restart before trying again.
+        if (!i) await this.recover?.().catch(() => {})
       }
     }
     throw err
   }
 
   classifyFrame(c: FrameContext, image: Buffer): Promise<Classification> {
-    return this.ask({ prompt: framePrompt(c), schema: FRAME_SCHEMA as unknown as Schema, image, maxTokens: 220, timeoutMs: 150000 }, parseClassification)
+    return this.ask({ prompt: framePrompt(c), schema: FRAME_SCHEMA as unknown as Schema, image, maxTokens: 220, timeoutMs: FRAME_TIMEOUT }, parseClassification)
   }
 
   suggestCriteria(task: string): Promise<string[]> {

@@ -61,6 +61,11 @@ export function ReceiptView({ r }: { r: Receipt }) {
 
 export interface HudActions { act(a: 'back' | 'break' | 'switch' | 'snooze' | 'part_of_task'): void; toggleBreak(): void; end(): void; mark(app: string, v: 'on_task' | 'off_task'): void }
 
+export function AlertButtons({ kind, act }: { kind: 'off_track' | 'stuck'; act: HudActions['act'] }) {
+  return <div className="row"><button onClick={() => act('back')}>Back to task</button><button onClick={() => act('break')}>Break</button><button onClick={() => act('snooze')}>Snooze 5 min</button>
+    {kind === 'off_track' && <button onClick={() => act('part_of_task')}>Part of my task</button>}<button onClick={() => act('switch')}>Switch task</button></div>
+}
+
 export function HudView({ s, on }: { s: LiveStatus; on: HudActions }) {
   const unmarked = s.mode === 'off' && s.app && !s.marks[s.app] && !s.paused
   const what = s.approval === 'waiting_for_window' ? 'Open your work. You will approve what gets sent.'
@@ -83,8 +88,7 @@ export function HudView({ s, on }: { s: LiveStatus; on: HudActions }) {
     {s.alert ? <div className="alert" role="alert">
       <p>{s.alert.text}</p>
       <small>{s.alert.causes.map((c) => `${c.signal} (${c.value})`).join('; ')}</small>
-      <div className="row"><button onClick={() => on.act('back')}>Back to task</button><button onClick={() => on.act('break')}>Break</button><button onClick={() => on.act('snooze')}>Snooze 5 min</button>
-        {s.alert.kind === 'off_track' && <button onClick={() => on.act('part_of_task')}>Part of my task</button>}<button onClick={() => on.act('switch')}>Switch task</button></div>
+      <AlertButtons kind={s.alert.kind} act={on.act} />
     </div> : unmarked ? <div className="row"><span className="what">{s.app}:</span><button onClick={() => on.mark(s.app, 'on_task')}>On task</button><button onClick={() => on.mark(s.app, 'off_task')}>Off task</button></div>
       : <div className="row"><button onClick={on.toggleBreak}>{s.paused ? 'Resume' : 'Pause'}</button><button onClick={on.end}>End</button></div>}
   </div>

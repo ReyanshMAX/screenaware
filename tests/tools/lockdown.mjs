@@ -20,6 +20,7 @@ try {
   let s; for (let i = 0; i < 20; i++) { s = await p.ev('window.wr.getStatus()'); if (s.webcam !== 'starting') break; await sleep(700) }
   check(`webcam window starts (${s.webcam})`, s.webcam === 'on')
   check('on-task mark gives Locked In', (await p.ev('window.wr.getStatus()')).state === 'locked_in')
+  check('Off mode started no Ollama of its own', !spawnSync('netstat', ['-ano'], { encoding: 'utf8' }).stdout.includes('127.0.0.1:11435 '))
   await p.ev('window.wr.toggleBreak()'); await sleep(1300); s = await p.ev('window.wr.getStatus()')
   check('pause stops capture', s.state === 'break' && !s.capturing)
 } catch (e) { check(String(e), false) }

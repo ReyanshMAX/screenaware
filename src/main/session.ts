@@ -43,6 +43,8 @@ export class Session extends EventEmitter {
   private busyTick = false
   private last = Date.now()
   private win: ActiveWin | null = null
+  /** The last work window, so alert buttons still apply to it when our own window is in front. */
+  private work: { key: string; app: string; title: string } | null = null
   private kind: 'normal' | 'private' | 'self' | 'none' = 'none'
   private key = ''
   private keySince = Date.now()
@@ -134,10 +136,12 @@ export class Session extends EventEmitter {
     this.engine.offTrack.reset(); this.engine.stuck.reset()
     if (a === 'break') this.toggleBreak(true)
     if (a === 'snooze') this.quietUntil = now + T.snooze
-    if (a === 'part_of_task' && this.kind === 'normal') {
-      this.overrides.add(this.key)
-      this.verdict = { vision: 'on_task', mode: this.verdict?.mode ?? 'consuming', activity: this.verdict?.activity ?? '', key: this.key, t: now }
-      this.store.event(this.id, now, 'part_of_task', { app: this.win?.app, title: this.win?.title })
+    if (a === 'part_of_task' && this.work) {
+      const { key, app, title } = this.work
+      this.overrides.add(key)
+      this.verdict = { vision: 'on_task', mode: this.verdict?.mode ?? 'consuming', activity: this.verdict?.activity ?? '', key, t: now }
+      this.offSince = 0
+      this.store.event(this.id, now, 'part_of_task', { app, title })
     }
     this.push()
   }
@@ -199,7 +203,7 @@ export class Session extends EventEmitter {
     }
     this.kind = kind
     this.win = kind === 'normal' ? w : null
-    if (kind === 'normal') this.apps.add(w!.app)
+    if (kind === 'normal') { this.apps.add(w!.app); this.work = { key, app: w!.app, title: w!.title } }
   }
 
   private async look(now: number): Promise<void> {
@@ -286,9 +290,10 @@ export class Session extends EventEmitter {
     const vision: Vision = this.overrides.has(f.key) ? 'on_task' : r ? r.state : 'unclear'
     const v: Verdict = { vision, mode: r?.mode ?? 'other', activity: r?.activity ?? '', key: f.key, t: now }
     if (r) { this.cache.set(f.key, v); this.lastActivity = r.activity }
-    // The off-task time we spent waiting for this answer still counts, up to a minute of it.
+    // The off-task time we spent waiting for this answer still counts, up to a minute of it,
+    // unless the user has already left that window. Coming back on your own is not drifting.
     const waited = this.timeline.verdict(f.key, vision, v.activity, f.since)
-    if (vision === 'off_task') this.engine.creditOffTask(Math.min(60, waited))
+    if (vision === 'off_task' && f.key === this.key) this.engine.creditOffTask(Math.min(60, waited))
     if (f.key === this.key) this.setVerdict(v, vision === 'off_task' && this.verdict?.vision !== 'off_task' ? f.since : now)
   }
 

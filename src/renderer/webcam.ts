@@ -22,8 +22,8 @@ async function run() {
       if (cal.length >= 20) {
         const p = { yaw: median(cal.map((c) => c.yaw)), pitch: median(cal.map((c) => c.pitch)) }
         poses.push(p)
-        // Paper mode treats a head bowed towards the desk as attentive too.
-        if (paper) poses.push({ yaw: p.yaw, pitch: p.pitch - 25 }, { yaw: p.yaw, pitch: p.pitch + 25 })
+        // Paper mode treats a head bowed towards the desk as attentive too. Looking at a lap measured +34 in kill test 3.
+        if (paper) poses.push({ yaw: p.yaw, pitch: p.pitch + 30 })
       }
     }
     const present = recent.filter((r) => r.facePresent)

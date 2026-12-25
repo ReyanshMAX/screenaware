@@ -4,7 +4,7 @@ Updated Dec 24, 7:06pm PT. About 43 hours to the GenHacks deadline (Dec 26, 2pm 
 
 | Phase | State |
 |---|---|
-| 1. Kill tests | Done except the webcam trial, which needs the user |
+| 1. Kill tests | Done |
 | 2. Capture, classification, timeline | Built. Runs on staged screenshots. **The real 15-minute session has not happened** |
 | 3. Contract, scores, alerts, webcam | Built. Drift alert fired correctly in Off mode. Stuck and local-AI alerts being tested now |
 | 4. Receipt and paste check | Built. See the paste check below |
@@ -12,7 +12,7 @@ Updated Dec 24, 7:06pm PT. About 43 hours to the GenHacks deadline (Dec 26, 2pm 
 | 6. Web replay, HUD, packaging | Installer installs, runs and uninstalls. Replay built, waiting for its recording and a host |
 | 7. Video and submission | Draft copy in docs/SUBMISSION.md |
 
-**Needs the user:** webcam trial, one real 15-minute session, where to host the replay, the video.
+**Needs the user:** one real 15-minute session, where to host the replay, the video.
 
 **Paste check, 4b, final design.** False criteria that wrongly passed: 1 of 7 and 2 of 6 on the cases used while tuning, 0 of 6 on new cases written before the final design ran. True criteria missed: 0 of 16. It takes about 5 to 7s per criterion. The receipt shows every quote because some weak ones will get through.
 
@@ -28,7 +28,7 @@ Updated Dec 24, 7:06pm PT. About 43 hours to the GenHacks deadline (Dec 26, 2pm 
 | 1b. Progress or no progress, 6 before/after pairs | 5 of 6 | **Fail on 4b: 3 of 6.** It claimed progress every time. 8b not run |
 | 1c. Time per frame, warm | 20s or less | **Fail.** 4b on the iGPU: median 30.8s, worst 34.0s, cold 45.9s. 8b: median about 60s, worst 76s, cold 93.5s |
 | 2. `uiohook-napi` and `get-windows` in a packaged build | Both work | **Pass.** 5 of 5 synthetic keys counted, active window and pixel crop correct at 150% scaling, `node:sqlite` works |
-| 3. Face and head direction, 10 each of read, look away, leave | 80% | Not run, needs the user at the webcam |
+| 3. Face and head direction, 10 each of read, look away, leave | 80% | **Pass: 28 of 30.** Read 10 of 10, look away 8 of 10, leave 10 of 10. Both misses were heads turned so far that no face was found |
 
 Measured Dec 24 on the Envy (Core Ultra 7 155U, no discrete GPU), 1280px images, one prompt for accuracy and timing, other apps open. On CPU, 4b took 72s a frame, so the app starts Ollama with the integrated GPU enabled.
 

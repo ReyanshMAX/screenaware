@@ -2,7 +2,7 @@
 
 | Question | Decided by | When |
 |---|---|---|
-| Is head direction at least 80% reliable? Does paper mode work? | Kill test 3, needs the user at the webcam | Phase 3 |
+| Does paper mode work with real notes? Head-down is detected, but no trial used paper | User, in a real session | Phase 3 |
 | Do the score weights feel right in real use? | User | After a real 30-minute session |
 | Longest paste the local model can check in reasonable time? | Claude, by measuring | Phase 4 |
 | Does the unsigned installer trigger SmartScreen, and what do judges need to be told? | Claude, by testing | Phase 6 |
@@ -16,5 +16,6 @@
 | Is accuracy at least 85%? | Yes for 4b, 20 of 20 on staged screens |
 | Are AI progress claims possible? | No. 4b got 3 of 6 pairs, so Stuck uses an unchanged screen |
 | Do both native modules work in a packaged build? | Yes |
+| Is head direction at least 80% reliable? | Yes, 28 of 30 |
 | Is 0.6 the right confidence cutoff? | No cutoff. The lowest scores were correct |
 | Are the competitor claims accurate? | Partly. Hawser is also local by default on Windows, so that is not our difference. FocusDragon's FAQ says it uses text, not screenshots. README corrected |

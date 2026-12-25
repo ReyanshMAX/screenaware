@@ -68,7 +68,7 @@ def word(kind, name):
     a = win32com.client.DispatchEx('Word.Application'); a.DisplayAlerts = 0
     try:
         d = a.Documents.Add()
-        for i, p in enumerate(ESSAY + ([MORE] if kind == 'essay2' else [])):
+        for i, p in enumerate(ESSAY + ([MORE] if kind == 'essay2' else ['Bread prices also rose sharply.'] if kind == 'sentence' else [])):
             r = d.Content; r.InsertAfter(p + '\r')
         d.Content.Font.Size = 14; d.Paragraphs(1).Range.Font.Size = 24
         d.SaveAs(str(Path(tempfile.mkdtemp(prefix='wrk')) / 'French Revolution essay.docx'))
@@ -135,6 +135,8 @@ def shoot(spec, name):
 if __name__ == '__main__':
     cases = json.loads((HERE / 'cases.json').read_text()); only = sys.argv[1:]
     mp = OUT / 'titles.json'; titles = json.loads(mp.read_text()) if mp.exists() else {}
+    if only and only[0] == 'moved':  # one short sentence added, and the same document twice
+        print(shoot('word:essay1', 'mv0'), shoot('word:essay1', 'mv1'), shoot('word:sentence', 'mv2')); sys.exit()
     jobs = [(c[0], c[3]) for k in ('dev', 'images') for c in cases[k]] + [(p[0] + s, p[3 + i]) for p in cases['pairs'] for i, s in enumerate('ab')]
     for name, spec in jobs:
         if (only and name not in only) or (not only and name in titles): continue

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { SessionRow, SettingsView } from '../shared/api'
 import type { AiMode, LiveStatus, Receipt } from '../shared/types'
-import { Bar, clock, ReceiptView, STATE_NAME } from './parts'
+import { AlertButtons, Bar, clock, ReceiptView, STATE_NAME } from './parts'
 import './ui.css'
 
 const wr = window.wr
@@ -91,6 +91,7 @@ function Live({ s, criteria, setCriteria }: { s: LiveStatus; criteria: string[];
     <h1>{s.task}</h1>
     <p>{STATE_NAME[s.state]}, {clock(s.elapsedSec)} of {s.plannedMin} minutes. {s.capturing ? 'Watching the active window.' : 'Not capturing right now.'} Pause any time with Ctrl+Alt+P.</p>
     {s.aiError && <p className="err">{s.aiError}</p>}
+    {s.alert && <div className="stack" style={{ gap: 8 }}><h2>{s.alert.text}</h2><AlertButtons kind={s.alert.kind} act={(a) => void wr.act(a)} /></div>}
     {s.segments.length > 0 && <Bar segments={s.segments} />}
     {s.mode === 'off' && <div><h2>Which apps are part of this task?</h2><ul className="list">{s.appsSeen.map((a) => <li key={a}><span>{a}</span>
       {(['on_task', 'off_task'] as const).map((v) => <label key={v} className="row"><input type="radio" name={a} checked={s.marks[a] === v} onChange={() => void wr.mark(a, v)} />{v === 'on_task' ? 'On task' : 'Off task'}</label>)}</li>)}
