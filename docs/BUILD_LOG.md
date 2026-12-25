@@ -38,3 +38,12 @@ Written as work happens, for the Vixentio multi-agent prize. Record who did what
 **Dead ends and mistakes**
 - The 8b run hung for 5 minutes. Restarted it, which led to the timeout-restart in the app.
 - Claude then waited on 8b although it could not change the decision. The user objected, and it was stopped at 10 of 20.
+
+**Later the same session**
+- The user ran the webcam trial: 28 of 30.
+- The user reported the status window creeping down the screen. A side chat suggested rounding as the cause. Measured at 1.5px a second, enough to push alerts off screen within minutes. Fixed.
+- Claude blamed one odd jump on the user dragging the window. The user said they had not. It is still unexplained and did not recur.
+- Staged sessions exposed three bugs unit tests had missed: stuck time adding up across windows, sitting still on your own work showing as Drifting, and two Ollama servers starting at once with the app tracking the wrong one.
+- The first explanation for the Ollama bug (taskkill failing) was wrong. Repeating it outside the app showed that.
+- The paste check first let 4 of 7 false criteria through. Asking about one criterion at a time and adding a sceptical second pass brought unseen cases to 0 of 6.
+- Published v0.1.0.

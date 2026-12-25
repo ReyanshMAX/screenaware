@@ -6,7 +6,6 @@
 | Do the score weights feel right in real use? | User | After a real 30-minute session |
 | Longest paste the local model can check in reasonable time? | Claude, by measuring | Phase 4 |
 | Does the unsigned installer trigger SmartScreen, and what do judges need to be told? | Claude, by testing | Phase 6 |
-| Where is the web replay hosted? | User | Phase 6 |
 
 ## Answered
 
@@ -19,3 +18,4 @@
 | Is head direction at least 80% reliable? | Yes, 28 of 30 |
 | Is 0.6 the right confidence cutoff? | No cutoff. The lowest scores were correct |
 | Are the competitor claims accurate? | Partly. Hawser is also local by default on Windows, so that is not our difference. FocusDragon's FAQ says it uses text, not screenshots. README corrected |
+| Where is the web replay hosted? | Vercel, plain for now |

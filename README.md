@@ -6,7 +6,9 @@ In local mode, AI runs through Ollama on your machine and screenshots never leav
 
 ## Run it
 
-Needs Windows 10 or 11, and Node 22.12+ to build.
+Download the [latest installer](https://github.com/ReyanshMAX/screenaware/releases/latest) for Windows 10 or 11. It is not signed, so Windows may warn you.
+
+To build it yourself you need Node 22.12+:
 
 ```
 npm install

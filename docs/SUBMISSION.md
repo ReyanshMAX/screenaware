@@ -34,7 +34,7 @@ Stock Ollama ignores Intel integrated GPUs. Turning that on took a frame from 72
 
 ## Judge path
 1. Web replay: TODO link.
-2. Windows download: TODO release link. The installer is not signed, so Windows may show a SmartScreen warning.
+2. Windows download: https://github.com/ReyanshMAX/screenaware/releases/latest The installer is not signed, so Windows may show a SmartScreen warning.
 
 ## Filming
 Turn on "Show the status window in screen recordings" in Settings first. Label any speeded-up footage.

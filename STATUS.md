@@ -1,18 +1,20 @@
 # Status
 
-Updated Dec 24, 7:06pm PT. About 43 hours to the GenHacks deadline (Dec 26, 2pm PT).
+Updated Dec 24, 7:45pm PT. About 42 hours to the GenHacks deadline (Dec 26, 2pm PT).
+
+**Installer:** [v0.1.0](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.1.0), public, unsigned.
 
 | Phase | State |
 |---|---|
 | 1. Kill tests | Done |
-| 2. Capture, classification, timeline | Built. Runs on staged screenshots. **The real 15-minute session has not happened** |
-| 3. Contract, scores, alerts, webcam | Built. Drift alert fired correctly in Off mode. Stuck and local-AI alerts being tested now |
-| 4. Receipt and paste check | Built. See the paste check below |
-| 5. Off mode, BYOK, privacy screen | Built. BYOK tested against a mock provider, not a paid one |
-| 6. Web replay, HUD, packaging | Installer installs, runs and uninstalls. Replay built, waiting for its recording and a host |
+| 2. Capture, classification, timeline | Works on staged screenshots. **The real 15-minute session has not happened** |
+| 3. Contract, scores, alerts, webcam | On staged screenshots with local AI, drift fired 87s after the switch and stuck after about 4 minutes of no movement. Webcam trial passed, but not yet used in a full session |
+| 4. Receipt and paste check | Done. A false criterion came back unverified |
+| 5. Off mode, BYOK, privacy screen | Off mode ran a full session and starts no Ollama. BYOK tested against a mock provider only |
+| 6. Web replay, HUD, packaging | Installer done. Plain replay page waiting on a new recording; the user will restyle it later |
 | 7. Video and submission | Draft copy in docs/SUBMISSION.md |
 
-**Needs the user:** one real 15-minute session, where to host the replay, the video.
+**Needs the user:** one real 15-minute session, the video, the submission.
 
 **Paste check, 4b, final design.** False criteria that wrongly passed: 1 of 7 and 2 of 6 on the cases used while tuning, 0 of 6 on new cases written before the final design ran. True criteria missed: 0 of 16. It takes about 5 to 7s per criterion. The receipt shows every quote because some weak ones will get through.
 
