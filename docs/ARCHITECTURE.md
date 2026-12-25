@@ -27,7 +27,7 @@ On the picture path, the app looks every 10s but only asks the model on a new wi
 The HUD uses `setContentProtection(true)` so it doesn't appear in captures. That may also hide it from recording software, so there is a setting for filming. With it on, the HUD is painted out of the captured image before it is read.
 
 ## Two speeds (local AI)
-**Fast check, about 3s.** Every 4s the app reads the text in the active window with Windows' built-in text recognition (`Windows.Media.Ocr`, about 0.2s, through a small PowerShell helper fed over stdin). If less than 60% of the wording matches content already judged in that window, it is new content and gets judged, even when the window title has not changed. The model answers two short questions: what is this about, then, once told the task, could it be part of it. The gap between checks of one window grows from 8s to 30s while the answer stays the same. Until new content is judged, the window's last answer is shown as a guess and corrected afterwards.
+**Fast check, about 3s.** Every 4s the app reads the text in the active window with Windows' built-in text recognition (`Windows.Media.Ocr`, about 0.2s, through a small PowerShell helper fed over stdin). If less than 60% of the wording matches content already judged in that window, or 12 or more different words are new, it is new content and gets judged, even when the window title has not changed. The second rule matters for chat apps: with a full sidebar, two unrelated chats looked 81% alike. The model answers two short questions: what is this about, then, once told the task, could it be part of it. The gap between checks of one window grows from 8s to 30s while the answer stays the same. Until new content is judged, the window's last answer is shown as a guess and corrected afterwards.
 
 **Slow check, once a minute.** Code finds the text that was never on screen before in the session (runs of three words) and calls it written if there were at least two key presses per new word, otherwise read. The model only describes that text. Nothing new means no model call. It is cancelled if the fast check needs the model, at most twice in a row. Its notes come only from on-task screens and are never fed back into the fast check.
 
@@ -73,7 +73,7 @@ A steady drive settles at `drive * tau`. If that is under 100, it never fires on
 
 Head away plus idle fires at 215s. Off task plus head away fires at 61s.
 
-**Stuck, tau = 300s.** Builds only while on task and the screen has not moved for 20s. Progress means the picture changed by at least 0.15% of a 128x80 grey signature. Measured: one added sentence is 0.5%, an identical document 0%. Moving the cursor in VS Code is 5% because it highlights the whole line, so Stuck means nothing on screen has moved, cursor included. Someone clicking around while stuck will not trigger it.
+**Stuck, tau = 300s.** In local mode, producing means the window is an editor (by app name or web title) or has had 30 or more key presses. Builds only while on task and the screen has not moved for 20s. Progress means the picture changed by at least 0.15% of a 128x80 grey signature. Measured: one added sentence is 0.5%, an identical document 0%. Moving the cursor in VS Code is 5% because it highlights the whole line, so Stuck means nothing on screen has moved, cursor included. Someone clicking around while stuck will not trigger it.
 
 | Mode | Drive/s | Fires at |
 |---|---|---|

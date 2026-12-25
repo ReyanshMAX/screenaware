@@ -35,7 +35,8 @@ win32gui.EnumWindows(cb,None)`
     await sleep(1000)
   }
   check('the detour was judged after returning', judged)
-  check(`off-track score stayed at ${max.toFixed(1)}, no drifting`, max < 10 && !drift)
+  // 9 seconds off task are worth about 14 points now that they are judged on the spot. An alert needs 100.
+  check(`off-track score stayed at ${max.toFixed(1)}, back at work never shown as drifting`, max < 20 && !drift)
 } catch (e) { check(String(e), false) }
 spawnSync('taskkill', ['/PID', String(app.pid), '/T', '/F'])
 process.exit(bad ? 1 : 0)

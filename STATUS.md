@@ -30,13 +30,18 @@ The app now reads the text on screen instead of sending the picture. Same laptop
 
 | Set | Result | Note |
 |---|---|---|
-| The 20 screenshots of test 1a | 20 of 20, median 3.1s, worst 4.3s | 19 of 20 before a fix for Wikipedia's donation banner |
-| 14 screens whose title gives nothing away | 14 of 14, median 2.4s | 13 of 14 on first sight, then used for tuning |
-| 14 more, written after tuning | 13 of 14, median 3.0s | The miss: a capitals set on Quizlet during a Spanish vocabulary task |
+| The 20 screenshots of test 1a | 19 of 20, worst 6.5s | The miss: a Calvin cycle article for a photosynthesis deck, called off task. The picture path got 20 of 20 at 31s |
+| 14 screens whose title gives nothing away | 14 of 14, median 2.9s | 13 of 14 on first sight, then used for tuning |
+| 14 more, written after that | 14 of 14, median 2.5s | 13 of 14 on first sight. The miss, a capitals set on Quizlet during a Spanish task, went away with a later wording change |
+| 8 chats beside a full sidebar | 8 of 8, median 2.7s | Written after a real-capture run got one wrong |
 | 10 practice screens | 10 of 10 | Used for tuning |
 | Progress or not, 6 pairs of test 1b | 6 of 6 | By comparing text, no model. Needs 5 or more new words |
 
-All of these are staged or made up. None is a real work session.
+All of these are staged or made up. None is a real work session. The fair first-sight figure for hard cases is 26 of 28.
+
+**Real capture** (`node tests/tools/real.mjs <port>`): on a real Chrome window the script opens, essay chat judged on task after 10s, and the same tab called drifting 9s after it turned into shopping. The packaged self-test reads text, counts keys and paints out its own status window.
+
+**Staged sessions:** drift alert 87s after the change, stuck alert after about 4 minutes on an untouched document, a game with no text judged from its picture in 33s.
 
 ## Kill tests
 

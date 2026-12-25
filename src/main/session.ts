@@ -8,9 +8,9 @@ import { ScreenReader } from './reader'
 import type { WindowSource } from './source'
 import type { Store } from './store'
 import { isExcluded } from '../shared/exclude'
-import { alertText, placeName, windowKey } from '../shared/labels'
+import { alertText, isEditor, placeName, windowKey } from '../shared/labels'
 import { framePrompt, type Classification, type FrameContext } from '../shared/prompt'
-import { gist, overlap, Seen, wrote } from '../shared/progress'
+import { gist, overlap, sameContent, Seen, wrote } from '../shared/progress'
 import { digest, readable, type Line } from '../shared/screen-text'
 import { isAway, ScoreEngine, VISION_HOLD } from '../shared/scoring'
 import { PAGE, Timeline } from '../shared/timeline'
@@ -21,8 +21,6 @@ export const T = {
   slow: { settle: 3000, every: 10000, between: 45000 }, cacheFor: 300000,
   /** When it reads text: about 3s a look. The wait between checks of one window grows while the answer stays the same. */
   fast: { settle: 1200, every: 4000, between: [8000, 8000, 15000, 30000] },
-  /** Share of the wording that must match for a screen to count as the same content. */
-  sameContent: 0.6,
   /** How long an on-task spell must last before it eases the drift score, so one odd answer can't wipe it. */
   settleBack: 10000,
   trackEvery: 60000, typedALot: 30,
@@ -301,6 +299,8 @@ export class Session extends EventEmitter {
   /** Text judging needs a local model that is allowed to see it, and Windows' text recognition. */
   private get fast(): boolean { return this.contract.mode === 'local' && this.provider !== null && !this.reader.broken }
 
+  private making(base: string, w: ActiveWin): boolean { return isEditor(w.app, w.title) || (this.typed.get(base) ?? 0) >= T.typedALot }
+
   private countKeys(): void {
     const n = this.source.keys(), d = n - this.keysAt
     this.keysAt = n
@@ -325,11 +325,13 @@ export class Session extends EventEmitter {
     if (this.thin) {
       this.page = null
       this.settle(`${this.base}${PAGE}picture`)
+      const c = this.cache.get(this.key)
+      if (c && this.verdict?.key !== this.key && now - c.t < T.cacheFor) this.setVerdict({ ...c, t: now }, now)
       return false
     }
     const text = digest(lines), all = this.pages.get(this.base) ?? []
     const alike = all.map((p) => ({ p, k: overlap(text, p.text) })).sort((a, b) => b.k - a.k)[0]
-    const page: Page = alike && alike.k >= T.sameContent ? alike.p : { key: `${this.base}${PAGE}${++this.pageCount}`, win, text, first: lines, lines, since: now, asked: false, verdict: null }
+    const page: Page = alike && sameContent(text, alike.p.text) ? alike.p : { key: `${this.base}${PAGE}${++this.pageCount}`, win, text, first: lines, lines, since: now, asked: false, verdict: null }
     this.pages.set(this.base, [...all.filter((p) => p !== page), page].slice(-8))
     page.lines = lines
     if (this.key !== page.key) page.since = this.key.endsWith(`${PAGE}?`) ? this.keySince : now
@@ -451,7 +453,7 @@ export class Session extends EventEmitter {
     const task = this.contract.task
     try {
       obs.result = f.img ? await this.provider!.classifyFrame(this.context(f), this.shrink(f.img)) : await this.provider!.glance(task, { app: f.win.app, title: f.win.title, text: f.text })
-      if (!f.img && (this.typed.get(f.base) ?? 0) >= T.typedALot) obs.result.mode = 'producing'
+      if (!f.img) obs.result.mode = this.making(f.base, f.win) ? 'producing' : 'consuming'
       this.aiError = null
     } catch (e) {
       this.aiError = e instanceof Error ? e.message : String(e)
@@ -516,7 +518,7 @@ export class Session extends EventEmitter {
   private signals(now: number) {
     const face = this.face && now - this.face.t < 5000 ? this.face : null
     return {
-      vision: this.visionNow(now), mode: this.fast && (this.typed.get(this.base) ?? 0) >= T.typedALot ? 'producing' as const : this.verdict?.key === this.key ? this.verdict.mode : 'other' as const,
+      vision: this.visionNow(now), mode: this.fast && this.win && this.making(this.base, this.win) ? 'producing' as const : this.verdict?.key === this.key ? this.verdict.mode : 'other' as const,
       screenUnchanged: this.unchanged, noProgress: this.unchanged && now - this.movedAt >= T.staleForStuck,
       headAway: face ? face.present && face.away : null, facePresent: face ? face.present : null,
       idleSec: this.source.idle(), unchangedSec: (now - this.movedAt) / 1000,

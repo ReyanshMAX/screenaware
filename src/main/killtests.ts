@@ -3,9 +3,10 @@ import { app, BrowserWindow, ipcMain, powerMonitor, screen } from 'electron'
 import { writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { captureWindow, getActiveWindow } from './capture'
+import { captureWindow, getActiveWindow, overlay } from './capture'
 import { startInput, stopInput, takeCounts } from './input'
 import { pageUrl } from './protocol'
+import { ScreenReader } from './reader'
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -18,7 +19,7 @@ export async function runKill(kind: string, out: string): Promise<void> {
 async function native(out: string): Promise<void> {
   const r: Record<string, unknown> = { packaged: app.isPackaged, electron: process.versions.electron, node: process.versions.node }
   const win = new BrowserWindow({ width: 640, height: 400, title: 'screenaware self test' })
-  await win.loadURL('data:text/html,<title>screenaware self test</title><body style="background:%2300ff00">')
+  await win.loadURL('data:text/html,<title>screenaware self test</title><body style="background:%2300ff00;font:24px Segoe UI"><p>The quick brown fox jumps</p><p style="position:fixed;bottom:0">Hidden under the status window</p>')
   win.focus()
   await sleep(1500)
   r['hookError'] = startInput()
@@ -44,6 +45,16 @@ async function native(out: string): Promise<void> {
       if (img) {
         const s = img.getSize(), b = img.toBitmap(), i = (Math.floor(s.height / 2) * s.width + Math.floor(s.width / 2)) * 4
         r['centrePixelBGR'] = [b[i], b[i + 1], b[i + 2]]
+        // The text reader, and that our own status window is painted out before anything is read.
+        const reader = new ScreenReader(), read = async (x: typeof img) => (await reader.read(x))?.map((l) => l.text).join(' | ') ?? null
+        r['read'] = await read(img)
+        const own = win.getBounds()
+        overlay.rect = () => ({ x: own.x, y: own.y + own.height - 90, width: own.width, height: 90 })
+        const masked = await captureWindow(w)
+        const t2 = performance.now()
+        r['readWithStatusWindowMasked'] = masked && (await read(masked))
+        r['readMs'] = Math.round(performance.now() - t2)
+        reader.stop()
       }
     }
   } catch (e) { r['windowError'] = String(e) }

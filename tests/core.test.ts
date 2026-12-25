@@ -115,3 +115,12 @@ test('exclusions match whole words', () => {
   assert.ok(isExcluded(DEFAULT_EXCLUDED, 'Google Chrome', 'Chase Bank - Sign in - Google Chrome (Incognito)'))
   assert.ok(!isExcluded(DEFAULT_EXCLUDED, 'Word', 'Riverbanks and signalling.docx'))
 })
+
+test('work after a detour is labelled as work at once, while the alert score fades', () => {
+  const e = new ScoreEngine(), s = (vision: 'on_task' | 'off_task'): Signals => ({ vision, mode: 'other', screenUnchanged: false, noProgress: false, headAway: null, facePresent: null, idleSec: 0, unchangedSec: 0, paused: null, offMode: false })
+  for (let i = 0; i < 60; i++) e.step(1, s('off_task'))
+  assert.ok(e.offTrack.value > 50)
+  assert.equal(e.step(1, s('on_task')).state, 'locked_in')
+  assert.ok(e.offTrack.value > 50)
+  assert.equal(e.step(1, { ...s('on_task'), headAway: true }).state, 'drifting')
+})

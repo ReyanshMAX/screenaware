@@ -23,12 +23,12 @@ At the end you paste what you made. The app counts the words itself and checks y
 ## How it was built
 Electron and TypeScript, with `node:sqlite`, `get-windows`, `uiohook-napi`, MediaPipe and Ollama running qwen3-vl 4b. Alerts come from two leaky integrate-and-fire scores, so weak signals fade and strong or combined ones fire.
 
-Stock Ollama ignores Intel integrated GPUs. Turning that on took a frame from 72s to 31s. Reading the text in the window first, instead of showing the model the picture, took it to about 3s, still 20 of 20 on the same test screens. That is what makes this usable on a laptop with no graphics card.
+Stock Ollama ignores Intel integrated GPUs. Turning that on took a frame from 72s to 31s. Reading the text in the window first, instead of showing the model the picture, took it to about 3s, with 19 of the same 20 test screens right. That is what makes this usable on a laptop with no graphics card.
 
 ## What does not work well
 - A new window takes about 5 to 10s to be judged. Windows with almost no text still need the picture, about 31s.
 - The model could not judge progress (3 of 6 test pairs). So code finds the text that is new, and the model only describes it. Stuck still means the screen has not changed.
-- Accuracy was 20 of 20, on screens we staged. Real use will be messier.
+- Accuracy was 19 of 20, on screens we staged. It called a Calvin cycle article off task for a photosynthesis deck. Real use will be messier.
 - The paste check can still accept a weak quote. That is why each quote is shown.
 - Tested on one laptop.
 
@@ -43,7 +43,8 @@ Turn on "Show the status window in screen recordings" in Settings first. Label a
 | Claim | Test |
 |---|---|
 | 20 of 20, 31s, 72s on CPU, 3 of 6 pairs | Kill test 1, STATUS.md |
-| About 3s, still 20 of 20, same-title screens | Fast check, STATUS.md |
+| About 3s, 19 of 20, same-title screens | Fast check, STATUS.md |
+| Same tab, new subject noticed on a real window | `node tests/tools/real.mjs` |
 | Nothing sent before approval, key not on disk in plain text, no images on disk (BYOK) | `node tests/tools/byok.mjs approve` and `decline` |
 | App windows cannot reach the network | `node tests/tools/lockdown.mjs` |
 | Cloud models and remote addresses refused | Checked in the installed app, Dec 24 |

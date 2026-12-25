@@ -86,6 +86,8 @@ export class ScoreEngine {
     const stuck = this.stuck.value >= FIRE / 2 || (this.stuck.refractory > 0 && this.stillSinceAlert && s.vision === 'on_task' && s.noProgress)
     // Sitting still on your own task also feeds the off-track score. That is stuck, not distracted.
     if (s.vision === 'on_task' && !s.headAway && (stuck || (s.noProgress && this.offTrack.value >= FIRE / 2))) return 'stuck'
+    // A high score left over from a detour must not label the work you came back to.
+    if (s.vision === 'on_task' && !s.headAway) return 'locked_in'
     if (this.offTrack.value >= FIRE / 2 || (this.offTrack.refractory > 0 && s.vision === 'off_task')) return 'drifting'
     if (stuck) return 'stuck'
     return s.vision === 'on_task' ? 'locked_in' : s.vision === 'off_task' ? 'drifting' : 'unscored'

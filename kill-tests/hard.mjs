@@ -34,7 +34,12 @@ const cases = [
   ['t06', 'csv', 'on_task', 'Notepad', NOTE, 'note', `bug: rows with "Smith, John" come out with 1 extra column\ncause: line.split(",") ignores quotes\nfix: keep a quoted flag, only split when it is off\ntest: one row with a comma in quotes, one with doubled quotes`]
 ]
 
+// The same two chats beside a full sidebar, as a real account has. Off-screen text must not hide that the chat changed.
+const SIDE = ['Lab report outline', 'Trip to Portland ideas', 'Python list comprehension', 'Birthday gift for mom', 'Spanish verb practice', 'French Revolution notes', 'Resume bullet points', 'Best pasta recipes', 'Calculus chain rule help', 'Song lyrics meaning', 'College essay draft', 'Fix CSS grid layout', 'Workout plan for beginners', 'Biology cell diagram', 'Movie night picks', 'AIME geometry problem', 'Email to coach', 'Laptop comparison', 'History quiz review', 'Dog training tips', 'Chess opening basics', 'Budget spreadsheet help', 'Short story feedback', 'Physics pendulum lab', 'Weekend plans']
+cases.push(['s01', 'essay', 'on_task', C, GPT, 'busy', cases.find((c) => c[0] === 't01')[6]], ['s02', 'essay', 'off_task', C, GPT, 'busy', cases.find((c) => c[0] === 't02')[6]])
+
 const bars = {
+  busy: `<div class=side style="top:50px;font-size:15px;line-height:1.9">New chat<br>Search chats<br>${SIDE.join('<br>')}</div>`,
   doc: `<b>${''}</b><div class=bar>File &nbsp; Edit &nbsp; View &nbsp; Insert &nbsp; Format &nbsp; Tools &nbsp; Extensions &nbsp; Help</div><div class=bar>100% &nbsp; Normal text &nbsp; Arial &nbsp; 11 &nbsp; Share</div>`,
   chat: `<div class=side>New chat<br>Search<br>Library<br>Settings</div>`, video: `<div class=bar>YouTube &nbsp; Search &nbsp; Sign in</div><div class=vid></div>`,
   code: `<div class=bar>File &nbsp; Edit &nbsp; Selection &nbsp; View &nbsp; Go &nbsp; Run</div><div class=side>EXPLORER<br>main.py</div>`, note: `<div class=bar>File &nbsp; Edit &nbsp; View</div>`
@@ -52,6 +57,7 @@ pre{margin:24px 60px 0 260px;white-space:pre-wrap;font:inherit}</style><div clas
 writeFileSync(`${out}/titles.json`, JSON.stringify(titles, null, 1))
 const all = JSON.parse(readFileSync(`${dir}/cases.json`, 'utf8'))
 const rows = (p) => cases.filter((c) => c[0][0] === p).map((c) => [c[0], c[1], c[2], `hard:${c[5]}`])
-all.hard = rows('h'); all.harddev = rows('t')
-writeFileSync(`${dir}/cases.json`, JSON.stringify(all, null, 2) + '\n')
+all.hard = rows('h'); all.harddev = rows('t'); all.busy = [...rows('s'), ...(all.busy ?? []).filter((r) => Array.isArray(r[3]))]
+// One case per line keeps the file readable.
+writeFileSync(`${dir}/cases.json`, `{\n${Object.entries(all).map(([k, v]) => `  ${JSON.stringify(k)}: ${Array.isArray(v) ? `[\n${v.map((r) => `    ${JSON.stringify(r)}`).join(',\n')}\n  ]` : JSON.stringify(v)}`).join(',\n')}\n}\n`)
 console.log(cases.length, 'cases')

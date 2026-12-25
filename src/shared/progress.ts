@@ -11,6 +11,18 @@ export function overlap(now: string, before: string): number {
   return n / a.size
 }
 
+/** Different words on this screen that were not on the other one. */
+export function strangers(now: string, before: string): number {
+  const b = new Set(words(before))
+  return new Set(words(now).filter((w) => w.length > 2 && !b.has(w))).size
+}
+
+/**
+ * Still the same content? A sidebar that never changes can make two chats look alike, so many new words also count as new content.
+ * A needless check costs 3 seconds. A missed change would go unnoticed.
+ */
+export const sameContent = (now: string, before: string): boolean => overlap(now, before) >= 0.6 && strangers(now, before) < 12
+
 /**
  * Everything read in one session, as runs of three words. Text counts as new only if it was never on screen before,
  * so scrolling back or switching windows is not progress. Memory only.

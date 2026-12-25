@@ -14,6 +14,12 @@ export interface WindowSource {
 
 export const realSource: WindowSource = { active: getActiveWindow, capture: captureWindow, idle: () => powerMonitor.getSystemIdleTime(), keys: keyTotal }
 
+/** Dev only: real capture, but blind to every window whose title lacks this text. Lets a test run without looking at the user's own windows. */
+export function onlySource(title: string): WindowSource {
+  if (app.isPackaged) throw new Error('This is a development tool.')
+  return { ...realSource, active: async () => { const w = await realSource.active(); return w?.title.includes(title) ? w : null } }
+}
+
 interface Step { sec: number; app: string; title: string; image: string; idle?: number; /** Pretend key presses per second. */ keys?: number }
 
 /** Dev only: plays staged windows from a script, so the loop can be tested without watching anyone's screen. */

@@ -47,11 +47,13 @@
 | 41 | Time is relabeled once its app or page is judged, and off-task time shows as Drifting at once | User | "Not judged" cluttered the timeline. Alerts still wait for the score. Glances under 15s show as drifting time but are not counted as episodes |
 | 42 | Bookshelf design in the user's five blues and greys plus orange; the word receipt is gone | User | Replaces the receipt. History and trends, cut in 23, are back as Library and Stats |
 | 43 | Two speeds: a fast on-task check and a slower log of what is being done | User | The app was naming the site more than understanding the work |
-| 44 | Judge text read from the screen, not the picture | Claude | About 3s against 31s, and still 20 of 20 on kill test 1a |
-| 45 | One model for both speeds, not a dedicated decision model | Claude | Jev is hosted only, so local mode can't use it. Local ones (d1, Kev 4B, Tev1 0.8B) were no faster per screen here than the model we ship, and made more mistakes on the 10 practice screens |
+| 44 | Judge text read from the screen, not the picture | Claude | About 3s against 31s. 19 of 20 on kill test 1a, against 20 of 20 with the picture |
+| 45 | One model for both speeds, not a dedicated decision model | Claude | Jev is hosted only, so local mode can't use it. Of the local ones tried on 10 practice screens, d1 separated work from distraction cleanly at a lower cutoff, but at 2 to 4s a screen it was no faster than the model we ship and would need another 3.3 GB of memory. Tev1 0.8B was the quickest and got 7 of 10. Kev 4B took about 2.3s and was stopped after 7 screens |
 | 46 | The slow check defaults to 4b, 8b is a setting | Claude, user suggested 8b | 8b described work a little better, but both models together left 0.6 GB free on the Envy |
 | 47 | Progress notes are allowed again. Replaces part of 31 | Claude | New fact: comparing text finds progress in 6 of 6 pairs, where the model alone got 3. Code decides whether there is progress; the model only words it. Stuck still uses an unchanged screen |
 | 48 | The slow check's notes are not given to the fast check | Claude | With them, 4b accepted a birthday message in ChatGPT as part of an essay |
+| 49 | Sitting still counts as stuck sooner in an editor, or anywhere with 30 or more keys typed. Replaces how 3 is decided in local mode | Claude | The fast check does not label producing or consuming. Editors are recognised by app name or web title |
+| 50 | Going back to work shows as work at once, even while the drift score is still fading | Claude | It showed 10s of real work as Drifting |
 
 ## Corrections to the original brief
 - `uiohook-napi` is not the only native dependency. `get-windows` 10.0.0 also uses a native addon on Windows and downloads or compiles it at install (checked in the npm package, Dec 24). `uiohook-napi` 1.5.5 ships a Windows x64 binary.

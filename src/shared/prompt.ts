@@ -72,7 +72,7 @@ In 4 to 10 words, what is this about? Name the main subject from the text, and f
 export function judgePrompt(task: string): string {
   return `Their task is: ${task}
 
-Could they reasonably have this open as part of doing that task? Judge the subject, not the app. The task's subject, its background and events, or a narrower topic, skill, tool or example within it, is yes. A different subject, another project, entertainment or personal errands is no. Answer with one word, yes or no.`
+Could they reasonably have this open as part of doing that task? Judge the main content, not the app, and ignore any sidebar, menu or list of other chats. The task's subject, its background and events, or a narrower topic, skill, tool or example within it, is yes. A different subject, another project, entertainment or personal errands is no. Answer with one word, yes or no.`
 }
 
 export interface TrackContext { task: string; criteria: string[]; before: string; minutes: number; seen: { place: string; how: 'wrote' | 'read'; words: number; text: string }[] }

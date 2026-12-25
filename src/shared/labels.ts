@@ -12,6 +12,11 @@ export function placeName(app: string, title: string): string {
   return last.length > 32 ? `${last.slice(0, 31)}…` : last
 }
 
+const EDITOR = /^(microsoft )?(word|excel|powerpoint|onenote)\b|visual studio|\bcode\b|notepad|sublime|intellij|pycharm|webstorm|android studio|eclipse|obsidian|notion|libreoffice|photoshop|illustrator|figma|blender|premiere|after effects/i
+const WEB_EDITOR = /\b(google (docs|sheets|slides)|overleaf|notion|figma|canva|replit|word online)\b/i
+/** Somewhere things get made. Sitting still there means stuck sooner than sitting still on something to read. */
+export const isEditor = (app: string, title: string): boolean => EDITOR.test(app) || WEB_EDITOR.test(title)
+
 /** Same window for our purposes: ignores unread counts, unsaved dots and changing numbers. */
 export const windowKey = (app: string, title: string): string => `${app}|${title.replace(/^[\s•●*]+/, '').replace(/^\(\d+\+?\)\s*/, '').replace(/\d+/g, '#')}`
 

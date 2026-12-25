@@ -6,7 +6,7 @@ import { overlay } from './capture'
 import { ollamaTransport, openAiTransport, Provider } from './provider'
 import { ORIGIN, pageUrl } from './protocol'
 import { Session } from './session'
-import { realSource, simSource } from './source'
+import { onlySource, realSource, simSource } from './source'
 import { Store } from './store'
 import { countCriterion } from '../shared/paste'
 import { buildSummary } from '../shared/summary'
@@ -163,7 +163,7 @@ async function start(c: Contract): Promise<void> {
   const contract: Contract = { ...c, task: c.task.trim().slice(0, 300), criteria: c.criteria.map((x) => x.trim().slice(0, 160)).filter(Boolean).slice(0, 5) }
   if (!contract.task) throw new Error('Type a task first.')
   const provider = await makeProvider(contract.mode)
-  const s = new Session(contract, store, () => settings().excluded, process.env['WR_SIM'] ? simSource(process.env['WR_SIM']) : realSource)
+  const s = new Session(contract, store, () => settings().excluded, process.env['WR_SIM'] ? simSource(process.env['WR_SIM']) : process.env['WR_ONLY'] ? onlySource(process.env['WR_ONLY']) : realSource)
   s.provider = provider
   ended = null
   live = s
