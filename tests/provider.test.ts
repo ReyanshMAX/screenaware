@@ -28,14 +28,21 @@ test('out-of-schema classifications are rejected', () => {
   assert.equal(parseClassification(JSON.stringify({ ...good, confidence: 'high' })), null)
 })
 test('a model that invents a quote gets unverified', async () => {
-  const p = new Provider(async () => JSON.stringify({ results: [{ quote: 'A passage that is nowhere in the work at all', status: 'met' }] }))
+  const p = new Provider(async () => JSON.stringify({ quote: 'A passage that is nowhere in the work at all', status: 'met' }))
   const r = await p.verifyEvidence('t', ['Has a counterargument', 'At least 3 words'], 'One two three four.')
   assert.deepEqual(r.results.map((x) => x.status), ['unverified', 'met'])
   assert.deepEqual(r.results.map((x) => x.how), ['model', 'counted'])
 })
+test('a real quote that does not prove the claim is lowered, never raised', async () => {
+  const run = (proof: string, status = 'met') => new Provider(async (a) => JSON.stringify(a.prompt.startsWith('CLAIM') ? { says: 'x', proof } : { quote: 'BUG: breaks on quoted commas', status }))
+    .verifyEvidence('t', ['Handles quoted commas'], '# BUG: breaks on quoted commas').then((r) => r.results[0]!.status)
+  assert.equal(await run('no'), 'unverified')
+  assert.equal(await run('partly'), 'partial')
+  assert.equal(await run('yes', 'partial'), 'partial')
+})
 test('text past the limit or in a failed part is reported as unchecked', async () => {
   const text = 'word '.repeat((CHUNK * (MAX_CHUNKS + 1)) / 5)
-  const none = new Provider(async () => JSON.stringify({ results: [{ quote: '', status: 'unverified' }] }))
+  const none = new Provider(async () => JSON.stringify({ quote: '', status: 'unverified' }))
   assert.ok((await none.verifyEvidence('t', ['Has a thesis'], text)).uncheckedChars > 0)
   const down = new Provider(async () => { throw new Error('offline') })
   const r = await down.verifyEvidence('t', ['Has a thesis'], 'short text here')
