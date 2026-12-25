@@ -32,6 +32,8 @@ None yet. Add them here when the app is scaffolded.
 - Never commit real screenshots or session data.
 
 ## Working rules
+- Work directly on `main`: commit there and push at the end of each phase, or sooner at a working checkpoint. No feature branches or pull requests unless the user asks. Pull before starting. Never force-push.
+- Do as much as possible without the user. Ask only for physical actions (webcam trials, permission prompts), real product decisions, or anything that costs money or publishes something.
 - Kill tests come before feature code. Report real numbers, including failures.
 - At the end of each work session update `STATUS.md` and `docs/BUILD_LOG.md`.
 - New decision: `docs/DECISIONS.md`. Unresolved: `docs/OPEN_QUESTIONS.md`. Do not guess silently.

@@ -17,4 +17,6 @@ Written as work happens, for the Vixentio multi-agent prize. Record who did what
 
 **Not tested:** everything that needs Windows, a webcam, or Ollama.
 
+**Workflow:** the user moved all work to `main` and to a local session.
+
 **Handoff:** a local session on the laptop runs the kill tests.

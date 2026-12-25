@@ -16,7 +16,7 @@ Updated Dec 24, 5:15pm PT. About 45 hours to the GenHacks deadline (Dec 26, 2pm 
 | 2. `uiohook-napi` and `get-windows` in a packaged build | Both work | Not run |
 | 3. Face and head direction, 10 each of read, look away, leave | 80% | Not run |
 
-**Test 1.** Images go in `kill-tests/images/`, which is gitignored. Mix writing, code, slides or spreadsheets, research, and distractions, plus a tutorial that is relevant to its task. Label them before running the model. Run both models; report cold and warm times separately, and median and worst. Check whether Ollama is using the GPU with `ollama ps`. This is a small sample, so report counts, not only percentages.
+**Test 1.** Images go in `kill-tests/images/`, which is gitignored. The agent makes these itself: open sample documents, code, and public web pages in separate windows and capture only those windows. Do not capture the user's own windows without asking. Mix writing, code, slides or spreadsheets, research, and distractions, plus a tutorial that is relevant to its task. Label them before running the model. Run both models; report cold and warm times separately, and median and worst. Check whether Ollama is using the GPU with `ollama ps`. These are staged screens, so also check the results against the real 15-minute session in phase 2. This is a small sample, so report counts, not only percentages.
 
 **If a test fails**
 - Slow: try the 4b model, then classify only on change. At 60s or more per frame, use the slow-model plan in ARCHITECTURE.md.

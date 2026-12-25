@@ -27,6 +27,9 @@
 | 21 | Quiet for 10 minutes after three ignored alerts | Claude | Repeating an ignored alert gets the app closed |
 | 22 | "Part of my task" button during a session | Claude | A tutorial can look like a distraction |
 | 23 | Cut redaction regions, learned thresholds, history, PDF | User | Time. Excluded apps cover the main privacy need |
+| 24 | Work directly on `main` | User | One person, short deadline |
+| 25 | Hackathon rules are not a blocker | User | User checked: both events are running now and there are no issues |
+| 26 | The agent prepares the kill-test images | Claude | Replaces asking the user for 20 screenshots. Less personal data, but staged screens may be easier than real ones |
 
 ## Corrections to the original brief
 - `uiohook-napi` is not the only native dependency. `get-windows` 10.0.0 also uses a native addon on Windows and downloads or compiles it at install (checked in the npm package, Dec 24). `uiohook-napi` 1.5.5 ships a Windows x64 binary.
