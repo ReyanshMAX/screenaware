@@ -77,7 +77,7 @@ Head away plus idle fires at 215s. Off task plus head away fires at 61s.
 - Slow typing adds nothing. Bursts and pauses are shown as context.
 - Each alert stores the signals that caused it, and the UI shows them.
 
-**States, in priority order:** Private or Break; Away (no face and idle 2 min, or with no webcam, idle 5 min and screen unchanged); Drifting (off-track score at least 50, or refractory with off-task still true); Stuck (same rule on the stuck score); Locked In (recent on-task evidence); otherwise Unscored.
+**States, in priority order:** Private or Break; Away (no face and idle 2 min, or with no webcam, idle 5 min and screen unchanged); Stuck first if the screen is on task and the head is not turned away; Drifting (off-track score at least 50, or refractory with off-task still true); Stuck (same rule on the stuck score); Locked In (recent on-task evidence); otherwise Unscored.
 
 The vision delay counts: an alert can only fire after a frame has been classified, so real alert time is the table value plus capture and model latency.
 

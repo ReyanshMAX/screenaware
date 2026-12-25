@@ -41,6 +41,7 @@
 | 35 | Restart our Ollama after a timeout | Claude | The 8b runner hung for 5 minutes on the iGPU during kill test 1 and never recovered by itself |
 | 36 | Moving to another window halves the stuck score | Claude, please confirm after a real session | Quiet time in two windows was adding up to a false Stuck. Cost: bouncing between an error and its docs may never trigger it |
 | 37 | The status window can't take focus | Claude | Clicking it would have made our own window the active one and stopped capture. The same alert buttons are in the main window for keyboard use |
+| 38 | On task and facing the screen, Stuck outranks Drifting | Claude | The spec's order showed a student sitting still on their own essay as Drifting, against decision 10 |
 
 ## Corrections to the original brief
 - `uiohook-napi` is not the only native dependency. `get-windows` 10.0.0 also uses a native addon on Windows and downloads or compiles it at install (checked in the npm package, Dec 24). `uiohook-napi` 1.5.5 ships a Windows x64 binary.

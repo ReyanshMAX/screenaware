@@ -80,8 +80,11 @@ export class ScoreEngine {
   private state(s: Signals, away: boolean): State {
     if (s.paused) return s.paused
     if (away) return 'away'
+    const stuck = this.stuck.value >= FIRE / 2 || (this.stuck.refractory > 0 && s.vision === 'on_task' && s.noProgress)
+    // Sitting still on your own task also feeds the off-track score. That is stuck, not distracted.
+    if (s.vision === 'on_task' && !s.headAway && (stuck || (s.noProgress && this.offTrack.value >= FIRE / 2))) return 'stuck'
     if (this.offTrack.value >= FIRE / 2 || (this.offTrack.refractory > 0 && s.vision === 'off_task')) return 'drifting'
-    if (this.stuck.value >= FIRE / 2 || (this.stuck.refractory > 0 && s.vision === 'on_task' && s.noProgress)) return 'stuck'
+    if (stuck) return 'stuck'
     return s.vision === 'on_task' ? 'locked_in' : 'unscored'
   }
 }

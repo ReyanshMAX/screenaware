@@ -38,6 +38,17 @@ test('states follow priority order', () => {
   for (let i = 0; i < 40; i++) e.step(1, { ...base, vision: 'off_task' })
   assert.equal(e.step(1, { ...base, vision: 'off_task' }).state, 'drifting')
 })
+test('sitting still on the task reads as stuck, never as drifting', () => {
+  for (const mode of ['producing', 'consuming'] as const) {
+    const e = new ScoreEngine(), seen = new Set<string>()
+    for (let i = 1; i <= 600; i++) seen.add(e.step(1, { ...base, vision: 'on_task', mode, noProgress: true, screenUnchanged: true, idleSec: Math.min(i, 290) }).state)
+    assert.deepEqual([...seen], ['locked_in', 'stuck'])
+  }
+  const e = new ScoreEngine()
+  let last = ''
+  for (let i = 1; i <= 100; i++) last = e.step(1, { ...base, vision: 'on_task', noProgress: true, screenUnchanged: true, idleSec: i, headAway: true, facePresent: true }).state
+  assert.equal(last, 'drifting')
+})
 test('late verdicts label the wait, and drift claims its run-up', () => {
   const t = new Timeline()
   for (let i = 0; i < 30; i++) t.add({ t: i * 1000, state: 'unscored', vision: 'none', key: 'a', app: 'Word', activity: '' })
