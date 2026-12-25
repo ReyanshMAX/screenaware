@@ -8,10 +8,10 @@ import { Session } from './session'
 import { realSource, simSource } from './source'
 import { Store } from './store'
 import { countCriterion } from '../shared/paste'
-import { buildReceipt } from '../shared/receipt'
+import { buildSummary } from '../shared/summary'
 import { DEFAULT_EXCLUDED } from '../shared/exclude'
 import type { AiCheck, SettingsView } from '../shared/api'
-import type { AiMode, Contract, CriterionResult, Receipt, Settings } from '../shared/types'
+import type { AiMode, Contract, CriterionResult, Summary, Settings } from '../shared/types'
 
 const HOTKEY = 'Control+Alt+P'
 const HUD = { width: 340, height: 92 }
@@ -76,10 +76,14 @@ function lockDown(): void {
   })
 }
 
+/** Window buttons, matching --ink and --alabaster in ui.css. */
+const FRAME = { color: '#0d1b2a', symbolColor: '#e0e1dd', height: 40 }
+
 export function showMain(): void {
   if (main) { if (main.isMinimized()) main.restore(); main.show(); main.focus(); return }
   main = new BrowserWindow({
-    width: 1040, height: 780, minWidth: 720, minHeight: 560, title: 'screenaware', autoHideMenuBar: true, backgroundColor: '#dfe5e2',
+    width: 1160, height: 740, minWidth: 820, minHeight: 560, title: 'screenaware', autoHideMenuBar: true, backgroundColor: FRAME.color,
+    titleBarStyle: 'hidden', titleBarOverlay: FRAME,
     webPreferences: { ...safePrefs, preload: preload('index') }
   })
   main.on('close', (e) => { if (live && !quitting) { e.preventDefault(); main?.hide() } })
@@ -176,7 +180,7 @@ async function start(c: Contract): Promise<void> {
   main?.minimize()
 }
 
-async function finish(p: { pasted: string | null; selfReported: boolean[] | null }): Promise<Receipt> {
+async function finish(p: { pasted: string | null; selfReported: boolean[] | null }): Promise<Summary> {
   const s = ended
   if (!s) throw new Error('There is no ended session to finish.')
   const { task, criteria } = s.contract, text = p.pasted?.trim() || null
@@ -188,14 +192,26 @@ async function finish(p: { pasted: string | null; selfReported: boolean[] | null
   } else results = criteria.map((c) => (text && countCriterion(c, text)) || { criterion: c, status: 'unverified', quote: '', how: 'none', note: text ? 'AI was off.' : 'No work was pasted.' })
 
   const segments = s.timeline.segments()
-  const r = buildReceipt({
+  const r = buildSummary({
     sessionId: s.id, task, mode: s.contract.mode, start: s.startedAt, end: segments.at(-1)?.end ?? Date.now(), plannedMin: s.contract.plannedMin, criteria: results,
     ...(s.contract.startText ? { startText: s.contract.startText } : {}), pasted: text, uncheckedChars: unchecked,
     observed: [...new Set(store.onTaskActivities(s.id))].slice(0, 6), alerts: s.alerts, segments, input: store.inputTotals(s.id)
   })
-  store.saveReceipt(r)
+  store.saveSummary(r)
   ended = null
   return r
+}
+
+/** A session that ended without the paste step still has a timeline worth showing. */
+function unfinished(id: number): Summary | null {
+  const s = store.session(id)
+  if (!s || id === live?.id) return null
+  const segments = store.segments(id)
+  return buildSummary({
+    sessionId: id, task: s.task, mode: s.mode, start: s.start, end: segments.at(-1)?.end ?? s.end ?? s.start, plannedMin: s.plannedMin,
+    criteria: s.criteria.map((criterion) => ({ criterion, status: 'unverified', quote: '', how: 'none', note: 'No work was pasted.' })),
+    pasted: null, uncheckedChars: 0, observed: [...new Set(store.onTaskActivities(id))].slice(0, 6), alerts: store.alerts(id), segments, input: store.inputTotals(id)
+  })
 }
 
 function handlers(): void {
@@ -234,14 +250,19 @@ function handlers(): void {
     writeFileSync(dataFile('key.bin'), safeStorage.encryptString(key.trim()))
     return view()
   })
-  h('sessions', () => store.list())
-  h('receipt', (id: number) => store.receipt(id))
+  h('history', () => store.history())
+  h('summary', (id: number) => store.summary(id) ?? unfinished(id))
   h('deleteSession', (id: number) => { if (id === live?.id) throw new Error('End the session first.'); store.delete(id); if (ended?.id === id) ended = null })
   h('deleteAll', () => { if (live) throw new Error('End the session first.'); store.deleteAll(); ended = null })
   h('exportJson', async (id: number) => save(`screenaware-${id}.json`, 'JSON', 'json', () => Buffer.from(JSON.stringify(store.exportSession(id), null, 2))))
   h('exportImage', async (r: Electron.Rectangle) => {
-    const png = (await main!.webContents.capturePage(r)).toPNG()
-    return save('screenaware.png', 'PNG image', 'png', () => png)
+    // The summary is taller than the window, which capturePage can't handle.
+    const d = main!.webContents.debugger, mine = !d.isAttached()
+    if (mine) d.attach('1.3')
+    try {
+      const { data } = await d.sendCommand('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 } }) as { data: string }
+      return await save('screenaware.png', 'PNG image', 'png', () => Buffer.from(data, 'base64'))
+    } finally { if (mine) d.detach() }
   })
   ipcMain.on('hud-height', (e, n: number) => {
     if (!hud || e.sender !== hud.webContents) return
@@ -255,6 +276,9 @@ function handlers(): void {
 }
 
 async function save(name: string, label: string, ext: string, data: () => Buffer): Promise<boolean> {
+  // Dev only: lets a test save without the dialog.
+  const dir = app.isPackaged ? undefined : process.env['WR_SAVE_DIR']
+  if (dir) { writeFileSync(join(dir, name), data()); return true }
   const r = await dialog.showSaveDialog(main!, { defaultPath: join(app.getPath('documents'), name), filters: [{ name: label, extensions: [ext] }] })
   if (r.canceled || !r.filePath) return false
   writeFileSync(r.filePath, data())

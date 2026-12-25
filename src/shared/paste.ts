@@ -54,5 +54,5 @@ export function outputScore(results: CriterionResult[], pasted: boolean): Output
   if (results.some((r) => r.how === 'self-reported')) return { value: null, points: 0, of: results.length, label: 'self-reported' }
   if (!pasted || results.length === 0) return { value: null, points: 0, of: results.length, label: 'unverified' }
   const points = results.reduce((a, r) => a + RANK[r.status] / 2, 0)
-  return { value: Math.round((points / results.length) * 100), points, of: results.length, label: `${results.filter((r) => r.status === 'met').length} of ${results.length} criteria met` }
+  return { value: Math.round((points / results.length) * 100), points, of: results.length, label: `${results.filter((r) => r.status === 'met').length} of ${results.length} goals met` }
 }

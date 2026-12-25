@@ -1,6 +1,6 @@
 import type { FocusScore, Segment, State, Vision } from './types.ts'
 
-interface Sec { t: number; state: State; vision: Vision; key: string; app: string; activity: string }
+interface Sec { t: number; state: State; vision: Vision; key: string; app: string; place: string; activity: string }
 
 /** One entry per scored second, so late verdicts can label the seconds they describe. */
 export class Timeline {
@@ -39,8 +39,8 @@ export class Timeline {
     const out: Segment[] = []
     for (const s of this.secs) {
       const last = out.at(-1)
-      if (last && last.state === s.state && last.app === s.app && last.activity === s.activity && s.t - last.end <= 5000) last.end = s.t + 1000
-      else out.push({ state: s.state, start: s.t, end: s.t + 1000, app: s.app, activity: s.activity })
+      if (last && last.state === s.state && last.app === s.app && last.place === s.place && last.activity === s.activity && s.t - last.end <= 5000) last.end = s.t + 1000
+      else out.push({ state: s.state, start: s.t, end: s.t + 1000, app: s.app, place: s.place, activity: s.activity })
     }
     return out
   }

@@ -7,7 +7,7 @@ const on = (ch: string) => (cb: (v: never) => void) => {
   ipcRenderer.on(ch, f)
   return () => { ipcRenderer.off(ch, f) }
 }
-const methods = ['getStatus', 'checkAi', 'suggestCriteria', 'start', 'toggleBreak', 'act', 'mark', 'editTask', 'requestEnd', 'finish', 'getPreview', 'approve', 'getSettings', 'saveSettings', 'setKey', 'sessions', 'receipt', 'deleteSession', 'deleteAll', 'exportJson', 'exportImage'] as const
+const methods = ['getStatus', 'checkAi', 'suggestCriteria', 'start', 'toggleBreak', 'act', 'mark', 'editTask', 'requestEnd', 'finish', 'getPreview', 'approve', 'getSettings', 'saveSettings', 'setKey', 'history', 'summary', 'deleteSession', 'deleteAll', 'exportJson', 'exportImage'] as const
 
 contextBridge.exposeInMainWorld('wr', {
   ...Object.fromEntries(methods.map((m) => [m, call(m)])),

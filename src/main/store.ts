@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite'
-import type { Alert, Contract, Observation, Receipt, Segment } from '../shared/types'
+import type { AiMode, Alert, Contract, Observation, Segment, SessionRecord, Summary } from '../shared/types'
 
 export class Store {
   private db: DatabaseSync
@@ -13,6 +13,8 @@ export class Store {
       create table if not exists events(id integer primary key, session_id integer references sessions(id) on delete cascade, t integer, kind text, data text);
       create table if not exists segments(session_id integer references sessions(id) on delete cascade, state text, start integer, end integer, app text, activity text);
       create table if not exists receipts(session_id integer primary key references sessions(id) on delete cascade, data text);`)
+    // Added in 0.3.
+    if (!this.db.prepare('pragma table_info(segments)').all().some((c) => c['name'] === 'place')) this.db.exec('alter table segments add column place text')
   }
   createSession(c: Contract, start: number): number {
     return Number(this.db.prepare('insert into sessions(task,criteria,planned_min,mode,start) values(?,?,?,?,?)').run(c.task, JSON.stringify(c.criteria), c.plannedMin, c.mode, start).lastInsertRowid)
@@ -30,18 +32,33 @@ export class Store {
   saveSegments(id: number, segs: Segment[]): void {
     this.db.exec('begin')
     this.db.prepare('delete from segments where session_id=?').run(id)
-    const ins = this.db.prepare('insert into segments values(?,?,?,?,?,?)')
-    for (const s of segs) ins.run(id, s.state, s.start, s.end, s.app, s.activity)
+    const ins = this.db.prepare('insert into segments(session_id,state,start,end,app,activity,place) values(?,?,?,?,?,?,?)')
+    for (const s of segs) ins.run(id, s.state, s.start, s.end, s.app, s.activity, s.place ?? '')
     this.db.exec('commit')
   }
-  saveReceipt(r: Receipt): void { this.db.prepare('insert or replace into receipts values(?,?)').run(r.sessionId, JSON.stringify(r)) }
-  receipt(id: number): Receipt | null {
+  saveSummary(r: Summary): void { this.db.prepare('insert or replace into receipts values(?,?)').run(r.sessionId, JSON.stringify(r)) }
+  summary(id: number): Summary | null {
     const r = this.db.prepare('select data from receipts where session_id=?').get(id) as { data: string } | undefined
-    return r ? (JSON.parse(r.data) as Receipt) : null
+    return r ? (JSON.parse(r.data) as Summary) : null
   }
-  list(): { id: number; task: string; start: number; end: number | null; hasReceipt: boolean }[] {
-    return this.db.prepare('select s.id, s.task, s.start, s.end, r.session_id is not null as has from sessions s left join receipts r on r.session_id=s.id order by s.start desc').all()
-      .map((r) => ({ id: Number(r['id']), task: String(r['task']), start: Number(r['start']), end: r['end'] === null ? null : Number(r['end']), hasReceipt: !!r['has'] }))
+  segments(id: number): Segment[] {
+    return this.db.prepare('select state,start,end,app,activity,place from segments where session_id=? order by start').all(id)
+      .map((r) => ({ state: r['state'] as Segment['state'], start: Number(r['start']), end: Number(r['end']), app: String(r['app']), activity: String(r['activity']), ...(r['place'] ? { place: String(r['place']) } : {}) }))
+  }
+  session(id: number): { task: string; criteria: string[]; plannedMin: number; mode: AiMode; start: number; end: number | null } | null {
+    const r = this.db.prepare('select * from sessions where id=?').get(id)
+    return r ? { task: String(r['task']), criteria: JSON.parse(String(r['criteria'])) as string[], plannedMin: Number(r['planned_min']), mode: r['mode'] as AiMode, start: Number(r['start']), end: r['end'] === null ? null : Number(r['end']) } : null
+  }
+  alerts(id: number): Alert[] {
+    return this.db.prepare("select t, kind, data from events where session_id=? and kind like 'alert:%' order by t").all(id)
+      .map((r, i) => ({ id: i + 1, t: Number(r['t']), kind: String(r['kind']).slice(6) as Alert['kind'], ...(JSON.parse(String(r['data'])) as Pick<Alert, 'text' | 'causes' | 'streak'>) }))
+  }
+  /** Everything Home, Stats and History need, newest first. */
+  history(): SessionRecord[] {
+    return this.db.prepare('select id from sessions order by start desc').all().map(({ id }) => {
+      const s = this.session(Number(id))!, segments = this.segments(Number(id)), out = this.summary(Number(id))?.output
+      return { id: Number(id), task: s.task, mode: s.mode, plannedMin: s.plannedMin, start: s.start, end: s.end ?? segments.at(-1)?.end ?? s.start, segments, output: out && out.value !== null ? { points: out.points, of: out.of } : null }
+    })
   }
   onTaskActivities(id: number): string[] {
     const rows = this.db.prepare("select result from observations where session_id=? and result is not null order by t").all(id) as { result: string }[]
@@ -57,7 +74,7 @@ export class Store {
       exportedAt: new Date().toISOString(), note: 'Contains no screenshots, webcam video, key content or pasted text.',
       session: all('select * from sessions where id=?')[0], observations: all('select t,app,title,result,note,latency_ms from observations where session_id=? order by t'),
       signals: all('select t,keys,clicks,scrolls,idle,face,yaw,pitch from signals where session_id=? order by t'), events: all('select t,kind,data from events where session_id=? order by t'),
-      segments: all('select state,start,end,app,activity from segments where session_id=? order by start'), receipt: this.receipt(id)
+      segments: all('select state,start,end,app,place,activity from segments where session_id=? order by start'), summary: this.summary(id)
     }
   }
   delete(id: number): void { this.db.prepare('delete from sessions where id=?').run(id); this.shrink() }

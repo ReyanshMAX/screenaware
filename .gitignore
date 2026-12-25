@@ -14,3 +14,8 @@ captures/
 
 src/renderer/public/mediapipe/wasm/
 dist-replay/
+
+# Design process working files
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/build/

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import type { LiveStatus } from '../shared/types'
 import '../shared/api'
 import { HudView } from './parts'
+import './fonts'
 import './ui.css'
 
 function Hud() {

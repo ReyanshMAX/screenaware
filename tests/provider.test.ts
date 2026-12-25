@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { CHUNK, MAX_CHUNKS, openAiTransport, parseClassification, Provider } from '../src/main/provider.ts'
 import { assertLoopback } from '../src/main/ollama.ts'
 import { placeName, windowKey } from '../src/shared/labels.ts'
-import { buildReceipt } from '../src/shared/receipt.ts'
+import { buildSummary } from '../src/shared/summary.ts'
 
 const good = { evidence: 'x', activity: 'writing', mode: 'producing', state: 'on_task', progress_delta: 'none', confidence: 0.9 }
 const frame = { task: 't', criteria: [], app: 'a', title: 'b', elapsedMin: 0, changed: false }
@@ -63,7 +63,7 @@ test('window labels', () => {
   assert.equal(windowKey('c', '● a.py'), windowKey('c', 'a.py'))
 })
 test('skipping the paste gives no Output number', () => {
-  const r = buildReceipt({ sessionId: 1, task: 't', mode: 'local', start: 0, end: 60000, plannedMin: 5, criteria: [{ criterion: 'c', status: 'unverified', quote: '', how: 'none', note: '' }], pasted: null, uncheckedChars: 0, observed: [], alerts: [], segments: [{ state: 'locked_in', start: 0, end: 60000, app: 'a', activity: '' }], input: null })
+  const r = buildSummary({ sessionId: 1, task: 't', mode: 'local', start: 0, end: 60000, plannedMin: 5, criteria: [{ criterion: 'c', status: 'unverified', quote: '', how: 'none', note: '' }], pasted: null, uncheckedChars: 0, observed: [], alerts: [], segments: [{ state: 'locked_in', start: 0, end: 60000, app: 'a', activity: '' }], input: null })
   assert.equal(r.output.value, null)
   assert.equal(r.output.label, 'unverified')
   assert.equal(r.focus.value, 100)

@@ -335,7 +335,7 @@ export class Session extends EventEmitter {
     this.state = state
     if (this.alert?.kind === 'off_track' && s.vision === 'on_task') { this.alert.response = 'returned'; this.alert = null }
     if (this.alert?.kind === 'stuck' && !s.noProgress) { this.alert.response = 'returned'; this.alert = null }
-    this.timeline.add({ t: now, state, vision: s.vision, key: this.key, app: this.kind === 'normal' ? this.win!.app : this.kind === 'private' ? 'Private' : '', activity: this.kind === 'normal' && this.verdict?.key === this.key ? this.verdict.activity : '' })
+    this.timeline.add({ t: now, state, vision: s.vision, key: this.key, app: this.kind === 'normal' ? this.win!.app : this.kind === 'private' ? 'Private' : '', place: this.kind === 'normal' ? placeName(this.win!.app, this.win!.title) : '', activity: this.kind === 'normal' && this.verdict?.key === this.key ? this.verdict.activity : '' })
     if (fired) this.fire(now, fired.kind, fired.causes, s.vision)
   }
 
@@ -360,7 +360,7 @@ export class Session extends EventEmitter {
 
   status(): LiveStatus {
     return {
-      running: !this.over, state: this.state, task: this.contract.task, plannedMin: this.contract.plannedMin, startedAt: this.startedAt,
+      running: !this.over, state: this.state, task: this.contract.task, criteria: this.contract.criteria, plannedMin: this.contract.plannedMin, startedAt: this.startedAt,
       elapsedSec: Math.round((Date.now() - this.startedAt) / 1000),
       activity: this.kind === 'normal' && this.verdict?.key === this.key ? this.verdict.activity : '',
       app: this.win?.app ?? '', title: this.win?.title ?? '',

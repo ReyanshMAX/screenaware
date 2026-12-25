@@ -32,7 +32,11 @@ export interface Alert {
 
 export type AlertAction = 'back' | 'break' | 'switch' | 'snooze' | 'part_of_task'
 
-export interface Segment { state: State; start: number; end: number; app: string; activity: string }
+export interface Segment {
+  state: State; start: number; end: number; app: string; activity: string
+  /** The site or app, such as "YouTube". Missing in sessions recorded before 0.3. */
+  place?: string
+}
 
 export interface Observation {
   t: number
@@ -47,6 +51,7 @@ export interface LiveStatus {
   running: boolean
   state: State
   task: string
+  criteria: string[]
   plannedMin: number
   startedAt: number
   elapsedSec: number
@@ -92,7 +97,7 @@ export interface FocusScore {
 
 export interface OutputScore { value: number | null; points: number; of: number; label: string }
 
-export interface Receipt {
+export interface Summary {
   sessionId: number
   task: string
   mode: AiMode
@@ -114,6 +119,13 @@ export interface Receipt {
   notes: string[]
   change: string
   input: { keys: number; clicks: number; scrolls: number } | null
+}
+
+export interface SessionRecord {
+  id: number; task: string; mode: AiMode; plannedMin: number; start: number; end: number
+  segments: Segment[]
+  /** Criteria points, or null when nothing was checked. */
+  output: { points: number; of: number } | null
 }
 
 export interface Settings {

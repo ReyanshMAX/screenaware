@@ -1,51 +1,74 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import type { SessionRow, SettingsView } from '../shared/api'
-import type { AiMode, LiveStatus, Receipt } from '../shared/types'
-import { AlertButtons, Bar, clock, ReceiptView, STATE_NAME } from './parts'
+import type { SettingsView } from '../shared/api'
+import type { AiMode, LiveStatus, SessionRecord, Summary } from '../shared/types'
+import { splitOf } from '../shared/stats'
+import { dur, hm, Key, STATE_NAME, Ticks, Trace } from './charts'
+import { Home, LibraryPage, StatsPage } from './home'
+import { AlertButtons, clock } from './parts'
+import { Spine, toneOf, when } from './shelf'
+import { SummaryView } from './summary'
+import './fonts'
 import './ui.css'
 
 const wr = window.wr
 const why = (e: unknown) => (e instanceof Error ? e.message : String(e)).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
-type View = { at: 'contract' } | { at: 'live' } | { at: 'finish' } | { at: 'receipt'; r: Receipt } | { at: 'history' } | { at: 'settings' }
+type View = { at: 'home' } | { at: 'new' } | { at: 'live' } | { at: 'finish' } | { at: 'summary'; s: Summary; back: 'home' | 'library' } | { at: 'stats' } | { at: 'library' } | { at: 'settings' }
+
+/** Runs a screen change as a view transition, so the clicked book travels to the page it opens. */
+function morph(change: () => void, book?: HTMLElement) {
+  const el = book?.querySelector<HTMLElement>('.cover')
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
+  if (el) el.style.viewTransitionName = 'book'
+  document.startViewTransition(() => flushSync(() => { if (el) el.style.viewTransitionName = ''; change() }))
+}
 
 function App() {
-  const [view, go] = useState<View>({ at: 'contract' })
+  const [view, go] = useState<View>({ at: 'home' })
   const [live, setLive] = useState<LiveStatus | null>(null)
-  const [last, setLast] = useState<{ criteria: string[]; mode: AiMode }>({ criteria: [], mode: 'local' })
+  const [last, setLast] = useState<{ criteria: string[]; mode: AiMode; task: string }>({ criteria: [], mode: 'local', task: '' })
+  const [records, setRecords] = useState<SessionRecord[]>([])
+  const load = useCallback(() => { void wr.history().then(setRecords) }, [])
+  const status = useCallback((s: LiveStatus | null) => { setLive(s); if (s) setLast({ criteria: s.criteria, mode: s.mode, task: s.task }) }, [])
   useEffect(() => {
-    void wr.getStatus().then((s) => { setLive(s); if (s) go({ at: 'live' }) })
-    const a = wr.onStatus((s) => setLive(s))
-    const b = wr.onNavigate((to) => go(to === 'end' ? { at: 'finish' } : { at: 'live' }))
+    void wr.getStatus().then((s) => { status(s); if (s) go({ at: 'live' }) })
+    const a = wr.onStatus(status), b = wr.onNavigate((to) => go(to === 'end' ? { at: 'finish' } : { at: 'live' }))
     return () => { a(); b() }
-  }, [])
-  const home = () => go({ at: live ? 'live' : 'contract' })
-  return <div className="app">
-    <nav className="top"><strong>screenaware</strong>
-      <button className="plain" onClick={home}>{live ? 'Session' : 'New session'}</button>
-      <button className="plain" onClick={() => go({ at: 'history' })}>Receipts</button>
-      <button className="plain" onClick={() => go({ at: 'settings' })}>Settings and privacy</button></nav>
-    <main>
-      {view.at === 'contract' && <Contract started={(criteria, mode) => { setLast({ criteria, mode }); go({ at: 'live' }) }} />}
-      {view.at === 'live' && (live ? <Live s={live} criteria={last.criteria} setCriteria={(criteria) => setLast({ ...last, criteria })} /> : <p>No session is running.</p>)}
-      {view.at === 'finish' && <Finish {...last} done={(r) => go({ at: 'receipt', r })} />}
-      {view.at === 'receipt' && <Done r={view.r} />}
-      {view.at === 'history' && <History open={(r) => go({ at: 'receipt', r })} />}
-      {view.at === 'settings' && <SettingsPage />}
-    </main>
-  </div>
+  }, [status])
+  useEffect(() => { load(); scrollTo(0, 0) }, [view, load])
+
+  // The session in progress is saved as it goes. It joins the lists once it ends.
+  const past = live ? records.filter((r) => r.start !== live.startedAt) : records
+  const begin = () => go(live ? { at: 'live' } : { at: 'new' })
+  const open = (back: 'home' | 'library') => (id: number, el: HTMLElement) => void wr.summary(id).then((s) => s && morph(() => go({ at: 'summary', s, back }), el))
+  const nav = (at: 'home' | 'library' | 'stats' | 'settings', name: string) => <button className="nav" aria-current={view.at === at || (view.at === 'summary' && view.back === at) ? 'page' : undefined} onClick={() => go({ at })}>{name}</button>
+  const narrow = view.at === 'new' || view.at === 'finish' || view.at === 'settings'
+  return <><nav className="bar" aria-label="Main"><span className="brand">screenaware</span>{nav('home', 'Home')}{nav('library', 'Library')}{nav('stats', 'Stats')}{nav('settings', 'Settings')}
+      {live ? <button className="btn go" onClick={() => go({ at: 'live' })}><b>{clock(live.elapsedSec)}</b> {STATE_NAME[live.state]}</button> : <button className="btn go" onClick={begin}>Start session</button>}</nav>
+    <main className="page"><div className={narrow ? 'narrow' : ''}>
+      {view.at === 'home' && <Home records={past} live={live} begin={begin} open={open('home')} goLive={() => go({ at: 'live' })} />}
+      {view.at === 'library' && <LibraryPage records={past} open={open('library')} begin={begin} />}
+      {view.at === 'new' && <NewSession started={() => go({ at: 'live' })} />}
+      {view.at === 'live' && (live ? <Live s={live} /> : <div className="stack"><h1>No session is running</h1><div><button className="btn go" onClick={begin}>Start session</button></div></div>)}
+      {view.at === 'finish' && <Finish {...last} done={(s) => go({ at: 'summary', s, back: 'home' })} />}
+      {view.at === 'summary' && <Done s={view.s} back={view.back} leave={() => morph(() => go({ at: view.back }))} />}
+      {view.at === 'stats' && <StatsPage records={past} begin={begin} />}
+      {view.at === 'settings' && <SettingsPage any={past.length > 0} />}
+    </div></main></>
 }
 
-function Criteria({ value, set }: { value: string[]; set(v: string[]): void }) {
-  return <div className="stack" style={{ gap: 8 }}>
+function Criteria({ value, set, children }: { value: string[]; set(v: string[]): void; children?: React.ReactNode }) {
+  return <div className="tight">
     {value.map((c, i) => <div className="crit" key={i}>
-      <input aria-label={`Criterion ${i + 1}`} value={c} maxLength={160} onChange={(e) => set(value.map((x, j) => (j === i ? e.target.value : x)))} />
-      <button aria-label={`Remove criterion ${i + 1}`} onClick={() => set(value.filter((_, j) => j !== i))}>Remove</button></div>)}
-    {value.length < 5 && <div><button onClick={() => set([...value, ''])}>Add a criterion</button></div>}
+      <input className="input" aria-label={`Criterion ${i + 1}`} value={c} maxLength={160} onChange={(e) => set(value.map((x, j) => (j === i ? e.target.value : x)))} />
+      <button className="btn quiet" aria-label={`Remove criterion ${i + 1}`} onClick={() => set(value.filter((_, j) => j !== i))}>Remove</button></div>)}
+    <div className="row">{value.length < 5 && <button className="btn" onClick={() => set([...value, ''])}>Add a goal</button>}{children}</div>
   </div>
 }
 
-function Contract({ started }: { started(c: string[], m: AiMode): void }) {
+const MODES = [['local', 'Local AI', 'Stays on this machine'], ['byok', 'Your own key', 'Goes to your provider'], ['off', 'AI off', 'You mark apps yourself']] as const
+function NewSession({ started }: { started(): void }) {
   const [task, setTask] = useState(''), [plan, setPlan] = useState(45), [criteria, setCriteria] = useState<string[]>([])
   const [mode, setMode] = useState<AiMode>('local'), [check, setCheck] = useState<{ ok: boolean; message: string } | null>(null)
   const [startText, setStart] = useState(''), [webcam, setWebcam] = useState(false), [paper, setPaper] = useState(false)
@@ -54,118 +77,109 @@ function Contract({ started }: { started(c: string[], m: AiMode): void }) {
   const suggest = async () => { setBusy('suggest'); setErr(''); try { setCriteria(await wr.suggestCriteria(task)) } catch (e) { setErr(why(e)) } setBusy('') }
   const start = async () => {
     setBusy('start'); setErr('')
-    const c = criteria.map((x) => x.trim()).filter(Boolean)
-    try { await wr.start({ task, criteria: c, plannedMin: plan, mode, webcam, paper: webcam && paper, marks: {}, ...(startText.trim() ? { startText } : {}) }); started(c, mode) } catch (e) { setErr(why(e)); setBusy('') }
+    try { await wr.start({ task, criteria: criteria.map((x) => x.trim()).filter(Boolean), plannedMin: plan, mode, webcam, paper: webcam && paper, marks: {}, ...(startText.trim() ? { startText } : {}) }); started() } catch (e) { setErr(why(e)); setBusy('') }
   }
-  return <div className="stack">
-    <h1>What are you going to get done?</h1>
-    <label className="field">Task, in one sentence<input autoFocus value={task} maxLength={300} onChange={(e) => setTask(e.target.value)} placeholder="Draft the methods section of my lab report" /></label>
-    <label className="field" style={{ width: 150 }}>Planned minutes<input type="number" min={5} max={480} value={plan} onChange={(e) => setPlan(Math.min(480, Math.max(1, Number(e.target.value) || 1)))} /></label>
-    <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend style={{ marginBottom: 6 }}>Who reads your screen</legend>
-      <div className="modes">{([['local', 'Local AI', 'Stays on this machine'], ['byok', 'Your own key', 'Goes to your provider'], ['off', 'AI off', 'You mark apps yourself']] as const).map(([m, n, d]) =>
-        <label key={m}><input type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} />{n}<small>{d}</small></label>)}</div>
-      <p className={`hint${check && !check.ok ? ' err' : ''}`} role="status" style={{ marginTop: 6 }}>{check ? check.message : 'Checking…'}</p></fieldset>
-    <div className="stack" style={{ gap: 8 }}><div className="row"><h2 style={{ marginRight: 'auto' }}>Done when</h2>
-      {mode === 'local' && <button disabled={!task.trim() || !!busy || !check?.ok} onClick={suggest}>{busy === 'suggest' ? 'Thinking, about 15 seconds' : 'Suggest criteria'}</button>}</div>
-      <p className="hint">Optional. At the end, your pasted work is checked against these.</p>
-      <Criteria value={criteria} set={setCriteria} /></div>
-    <details><summary>Paste work you already have, to count only what you add</summary><textarea aria-label="Existing work" value={startText} onChange={(e) => setStart(e.target.value)} style={{ marginTop: 8 }} /></details>
-    <div><label className="row"><input type="checkbox" checked={webcam} onChange={(e) => setWebcam(e.target.checked)} />Use the webcam for presence and head direction</label>
-      <p className="hint">Video is never saved or sent. Look at the screen for the first 10 seconds.</p>
-      {webcam && <label className="row" style={{ marginTop: 6 }}><input type="checkbox" checked={paper} onChange={(e) => setPaper(e.target.checked)} />I'll be using paper notes. Looking down then counts as working, though it can't tell notes from a phone.</label>}</div>
+  return <div className="stack" style={{ gap: 28 }}>
+    <h1>What are you working on?</h1>
+    <label className="field"><span>Task, in one sentence</span><input className="input" autoFocus value={task} maxLength={300} onChange={(e) => setTask(e.target.value)} placeholder="Draft the methods section of my lab report" /></label>
+    <fieldset><legend>How long</legend><div className="row" style={{ marginTop: 8 }}><div className="seg">{[25, 45, 60, 90].map((m) => <label key={m}><input type="radio" name="plan" checked={plan === m} onChange={() => setPlan(m)} />{dur(m)}</label>)}</div>
+      <label className="row hint">or<input className="input" style={{ width: 86 }} type="number" min={1} max={480} aria-label="Planned minutes" value={plan} onChange={(e) => setPlan(Math.min(480, Math.max(1, Number(e.target.value) || 1)))} />minutes</label></div></fieldset>
+    <div className="tight"><h3>Goals</h3>
+      <p className="hint">Optional. When you finish, the work you paste is checked against these.</p><Criteria value={criteria} set={setCriteria}>{mode === 'local' && <button className="btn" disabled={!task.trim() || !!busy || !check?.ok} onClick={() => void suggest()}>{busy === 'suggest' ? 'Thinking, about 15 seconds' : 'Suggest goals'}</button>}</Criteria></div>
+    <fieldset><legend>Who reads your screen</legend><div className="modes">{MODES.map(([m, n, d]) => <label key={m}><input type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} /><b>{n}</b><span className="hint">{d}</span></label>)}</div>
+      <p className={check && !check.ok ? 'err' : 'hint'} role="status" style={{ marginTop: 8 }}>{check ? check.message : 'Checking…'}</p></fieldset>
+    <details><summary>More options</summary><div className="stack" style={{ marginTop: 14 }}>
+      <label className="field"><span>Work you already have</span><span className="hint">Paste it to count only the words you add.</span><textarea className="input" value={startText} onChange={(e) => setStart(e.target.value)} /></label>
+      <div className="tight"><label className="check"><input type="checkbox" checked={webcam} onChange={(e) => setWebcam(e.target.checked)} /><span>Use the webcam to tell if I'm there and facing the screen<br /><span className="hint">Video is never saved or sent. Look at the screen for the first 10 seconds.</span></span></label>
+        {webcam && <label className="check"><input type="checkbox" checked={paper} onChange={(e) => setPaper(e.target.checked)} /><span>I'm using paper notes<br /><span className="hint">Looking down then counts as working, though it can't tell notes from a phone.</span></span></label>}</div></div></details>
     {err && <p className="err" role="alert">{err}</p>}
-    <div><button className="primary" disabled={!task.trim() || !!busy || !check?.ok} onClick={start}>{busy === 'start' ? 'Starting…' : 'Start session'}</button></div>
+    <div><button className="btn go" style={{ padding: '10px 22px' }} disabled={!task.trim() || !!busy || !check?.ok} onClick={() => void start()}>{busy === 'start' ? 'Starting…' : 'Start session'}</button></div>
   </div>
 }
 
-function Live({ s, criteria, setCriteria }: { s: LiveStatus; criteria: string[]; setCriteria(c: string[]): void }) {
+function Live({ s }: { s: LiveStatus }) {
   const [preview, setPreview] = useState<{ image: string; text: string } | null>(null)
-  const [task, setTask] = useState(s.task), [crit, setCrit] = useState(criteria), [saved, setSaved] = useState(false)
+  const [task, setTask] = useState(s.task), [crit, setCrit] = useState(s.criteria), [saved, setSaved] = useState(false)
   useEffect(() => { if (s.approval === 'waiting_for_user') void wr.getPreview().then(setPreview); else setPreview(null) }, [s.approval])
   if (preview) return <div className="stack preview">
     <h1>This is what would be sent</h1>
-    <p>Nothing has been sent yet. If you approve, frames like this one go to your provider for the rest of this session, along with the text below. At the end, so do any work you paste and your criteria. Your provider's own retention policy applies.</p>
-    <div className="row"><button className="primary" onClick={() => void wr.approve(true)}>Approve and send for this session</button><button onClick={() => void wr.approve(false)}>Send nothing, continue with AI off</button></div>
+    <p>Nothing has been sent yet. If you approve, frames like this one go to your provider for the rest of this session, along with the text below. At the end, so do any work you paste and your goals. Your provider's own retention policy applies.</p>
+    <div className="row"><button className="btn go" onClick={() => void wr.approve(true)}>Approve and send for this session</button><button className="btn" onClick={() => void wr.approve(false)}>Send nothing, continue with AI off</button></div>
     <img src={preview.image} alt="The window image that would be sent" /><pre>{preview.text}</pre></div>
-  return <div className="stack">
-    <h1>{s.task}</h1>
-    <p>{STATE_NAME[s.state]}, {clock(s.elapsedSec)} of {s.plannedMin} minutes. {s.capturing ? 'Watching the active window.' : 'Not capturing right now.'} Pause any time with Ctrl+Alt+P.</p>
-    {s.aiError && <p className="err">{s.aiError}</p>}
-    {s.alert && <div className="stack" style={{ gap: 8 }}><h2>{s.alert.text}</h2><AlertButtons kind={s.alert.kind} act={(a) => void wr.act(a)} /></div>}
-    {s.segments.length > 0 && <Bar segments={s.segments} />}
-    {s.mode === 'off' && <div><h2>Which apps are part of this task?</h2><ul className="list">{s.appsSeen.map((a) => <li key={a}><span>{a}</span>
-      {(['on_task', 'off_task'] as const).map((v) => <label key={v} className="row"><input type="radio" name={a} checked={s.marks[a] === v} onChange={() => void wr.mark(a, v)} />{v === 'on_task' ? 'On task' : 'Off task'}</label>)}</li>)}
-      {!s.appsSeen.length && <li><span>Switch to an app and it will appear here.</span></li>}</ul></div>}
-    <details><summary>Change the task</summary><div className="stack" style={{ marginTop: 10 }}>
-      <label className="field">Task<input value={task} onChange={(e) => { setTask(e.target.value); setSaved(false) }} /></label><Criteria value={crit} set={(c) => { setCrit(c); setSaved(false) }} />
-      <div className="row"><button disabled={!task.trim()} onClick={() => void wr.editTask(task, crit).then(() => { setCriteria(crit.map((x) => x.trim()).filter(Boolean)); setSaved(true) })}>Save task</button>{saved && <span role="status">Saved.</span>}</div></div></details>
-    <div className="row"><button onClick={() => void wr.toggleBreak()}>{s.paused ? 'Resume' : 'Pause'}</button><button className="primary" onClick={() => void wr.requestEnd()}>End session</button></div>
+  const now = s.startedAt + s.elapsedSec * 1000, to = Math.max(s.startedAt + s.plannedMin * 60000, now), len = (to - s.startedAt) / 60000
+  const step = [5, 10, 15, 30, 60, 120].find((x) => len / x <= 7) ?? 240, tone = s.state === 'locked_in' || s.state === 'stuck' || s.state === 'drifting' ? s.state : 'other'
+  const doing = s.state === 'private' ? 'An excluded window is in front. It is not captured.' : s.paused ? 'Capture is paused.' : s.activity || (s.classifying ? 'Reading this window' : s.app || 'Switch to your work to begin.')
+  const lost = splitOf(s.segments).drifting
+  return <div className="open"><Spine tone="tone0" className="spine" title={s.task} pct={clock(s.elapsedSec)} min={s.plannedMin} seed={1}><span className="fill" style={{ height: `${Math.min(100, (s.elapsedSec / 60 / s.plannedMin) * 100)}%` }} /></Spine>
+    <div className="stack" style={{ gap: 32 }}>
+      <div className="row" style={{ alignItems: 'flex-start' }}><h1 style={{ flex: 1, minWidth: 240 }}>{s.task}</h1><button className="btn" onClick={() => void wr.toggleBreak()}>{s.paused ? 'Resume' : 'Take a break'}</button><button className="btn go" onClick={() => void wr.requestEnd()}>End session</button></div>
+      {s.alert && <section className={`alarm ${s.alert.kind}`} role="alert"><h2>{s.alert.text}</h2><AlertButtons cls="btn" kind={s.alert.kind} act={(a) => void wr.act(a)} /></section>}
+      <div className="figs"><div className="fig"><div className="big num">{clock(s.elapsedSec)}</div><span>of {dur(s.plannedMin)} planned</span></div><div style={{ minWidth: 260 }}><div className="state"><i className={`c-${tone}`} />{STATE_NAME[s.state]}</div><p className="hint">{doing}</p></div>{lost > 0 && <div className="fig"><strong>{dur(lost)}</strong><span>drifting so far</span></div>}</div>
+      <section><Trace segments={s.segments} from={s.startedAt} to={to} height={54} explore><div className="now" style={{ left: `${((now - s.startedAt) / (to - s.startedAt)) * 100}%` }} /></Trace>
+        <Ticks from={s.startedAt} to={to} at={Array.from({ length: Math.floor(len / step) + 1 }, (_, i) => s.startedAt + i * step * 60000)} format={(t) => dur((t - s.startedAt) / 60000)} /><div style={{ marginTop: 10 }}><Key split={splitOf(s.segments)} /></div></section>
+      {(s.aiError || s.titlesOnly || s.webcam === 'failed') && <p className="err">{s.aiError ?? (s.titlesOnly ? "Can't detect Incognito windows. Pause before opening one." : 'Webcam unavailable. Carrying on without it.')}</p>}
+      <div className="thirds">
+        <section className="stack" style={{ gap: 14 }}><h2 style={{ margin: 0 }}>Alert levels</h2>
+          {([['Drifting', s.offTrack, 'drifting'], ['Stuck', s.stuck, 'stuck']] as const).map(([n, v, c]) => <div className="meter" key={n}><div className="row"><span>{n}</span><span className="push num hint">{Math.round(v)} of 100</span></div><div className="t"><i className={`c-${c}`} style={{ width: `${Math.min(100, v)}%` }} /></div></div>)}
+          <p className="hint">You get an alert at 100. Pause any time with Ctrl+Alt+P.</p></section>
+        <section>{s.mode === 'off' ? <><h2>Which apps are part of this?</h2><ul className="tight">{s.appsSeen.map((a) => <li key={a} className="row"><span>{a}</span><div className="seg push">{(['on_task', 'off_task'] as const).map((v) => <label key={v}><input type="radio" name={a} checked={s.marks[a] === v} onChange={() => void wr.mark(a, v)} />{v === 'on_task' ? 'Yes' : 'No'}</label>)}</div></li>)}{!s.appsSeen.length && <li className="hint">Switch to an app and it will appear here.</li>}</ul></>
+          : <><h2>Goals</h2>{s.criteria.length ? <ul className="lines">{s.criteria.map((c) => <li key={c}>{c}</li>)}</ul> : <p className="hint">No goals set. Add some below and your finished work can be checked.</p>}</>}
+          <details style={{ marginTop: 14 }}><summary>Change task or goals</summary><div className="stack" style={{ marginTop: 12, gap: 14 }}><label className="field"><span>Task</span><input className="input" value={task} onChange={(e) => { setTask(e.target.value); setSaved(false) }} /></label><Criteria value={crit} set={(c) => { setCrit(c); setSaved(false) }} />
+            <div className="row"><button className="btn" disabled={!task.trim()} onClick={() => void wr.editTask(task, crit).then(() => setSaved(true))}>Save task</button>{saved && <span role="status">Saved.</span>}</div></div></details></section>
+      </div>
+    </div>
   </div>
 }
 
-function Finish({ criteria, mode, done }: { criteria: string[]; mode: AiMode; done(r: Receipt): void }) {
+function Finish({ criteria, mode, task, done }: { criteria: string[]; mode: AiMode; task: string; done(s: Summary): void }) {
   const [text, setText] = useState(''), [ticks, setTicks] = useState(criteria.map(() => false)), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [prog, setProg] = useState('')
   useEffect(() => wr.onVerifyProgress((p) => setProg(`Checking part ${p.done + 1} of ${p.of}`)), [])
   const go = async (pasted: string | null) => {
     setBusy(true); setErr('')
     try { done(await wr.finish({ pasted, selfReported: mode === 'off' && ticks.some(Boolean) ? ticks : null })) } catch (e) { setErr(why(e)); setBusy(false) }
   }
-  return <div className="stack"><h1>Paste what you made</h1>
-    <p>It is counted and checked against your criteria, then dropped. Only counts and short quotes are kept.{mode === 'byok' ? ' The check goes to your provider.' : ''}</p>
-    <textarea aria-label="Finished work" autoFocus rows={12} value={text} onChange={(e) => setText(e.target.value)} disabled={busy} />
-    {mode === 'off' && criteria.length > 0 && <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend>AI was off, so you can tick these yourself. The receipt will say self-reported.</legend>
-      {criteria.map((c, i) => <label key={i} className="row"><input type="checkbox" checked={ticks[i] ?? false} onChange={(e) => setTicks(ticks.map((t, j) => (j === i ? e.target.checked : t)))} />{c}</label>)}</fieldset>}
+  return <div className="stack"><div className="tight"><h1>What did you get done?</h1><p className="hint">{task}</p></div>
+    <label className="field"><span>Paste your work</span><span className="hint">It is counted and checked against your goals, then dropped. Only counts and short quotes are kept.{mode === 'byok' ? ' The check goes to your provider.' : ''}</span>
+      <textarea className="input" autoFocus rows={11} value={text} onChange={(e) => setText(e.target.value)} disabled={busy} /></label>
+    {criteria.length > 0 && (mode === 'off' ? <fieldset className="tight"><legend>Tick what you finished</legend><p className="hint">AI was off, so these are marked as self-reported.</p>{criteria.map((c, i) => <label key={i} className="check"><input type="checkbox" checked={ticks[i] ?? false} onChange={(e) => setTicks(ticks.map((t, j) => (j === i ? e.target.checked : t)))} />{c}</label>)}</fieldset>
+      : <section className="tight"><h3>Your goals</h3><ul>{criteria.map((c) => <li key={c}>{c}</li>)}</ul></section>)}
     {err && <p className="err" role="alert">{err}</p>}
-    <div className="row"><button className="primary" disabled={busy || !text.trim()} onClick={() => void go(text)}>{busy ? 'Making your receipt…' : 'Check my work'}</button>
-      <button disabled={busy} onClick={() => void go(null)}>Skip, no work to paste</button>{busy && <span role="status">{prog}</span>}</div></div>
+    <div className="row"><button className="btn go" disabled={busy || !text.trim()} onClick={() => void go(text)}>{busy ? 'Checking your work…' : 'Check my work'}</button>
+      <button className="btn" disabled={busy} onClick={() => void go(null)}>Skip to summary</button>{busy && <span role="status">{prog}</span>}</div></div>
 }
 
-function Done({ r }: { r: Receipt }) {
-  const box = useRef<HTMLDivElement>(null), [msg, setMsg] = useState('')
+function Done({ s, back, leave }: { s: Summary; back: 'home' | 'library'; leave(): void }) {
+  const box = useRef<HTMLDivElement>(null), [msg, setMsg] = useState(''), [ask, setAsk] = useState(false)
   const image = async () => {
-    const b = box.current!.getBoundingClientRect(), y = Math.max(0, b.top)
-    if (b.height > innerHeight || b.top < 0) { document.body.style.zoom = String(Math.min(1, (innerHeight - 8) / b.height)); box.current!.scrollIntoView({ block: 'start' }); await new Promise((x) => setTimeout(x, 200)) }
-    const c = box.current!.getBoundingClientRect()
-    const ok = await wr.exportImage({ x: Math.floor(c.left), y: Math.floor(Math.max(0, c.top || y)), width: Math.ceil(c.width), height: Math.ceil(Math.min(c.height, innerHeight)) })
-    document.body.style.zoom = ''
-    setMsg(ok ? 'Image saved.' : '')
+    const b = box.current!.getBoundingClientRect()
+    setMsg((await wr.exportImage({ x: b.left + scrollX - 24, y: b.top + scrollY - 6, width: b.width + 48, height: b.height + 30 })) ? 'Image saved.' : '')
   }
-  return <div className="stack"><div ref={box} style={{ width: 'min(460px, 100%)', margin: '0 auto' }}><ReceiptView r={r} /></div>
-    <div className="row" style={{ justifyContent: 'center' }}><button onClick={() => void image()}>Save as image</button><button onClick={() => void wr.exportJson(r.sessionId).then((ok) => setMsg(ok ? 'JSON saved.' : ''))}>Save session as JSON</button><span role="status">{msg}</span></div></div>
+  return <div className="open"><Spine tone={toneOf(s.focus.value)} className="spine" title={s.task} pct={s.focus.value === null ? '' : `${s.focus.value}%`} min={(s.end - s.start) / 60000} seed={s.sessionId} aria-hidden />
+    <div className="stack" style={{ gap: 28 }}><div className="row" style={{ margin: '0 0 -14px -10px' }}><button className="btn quiet" onClick={leave}>Back to {back === 'home' ? 'home' : 'library'}</button><span role="status" className="hint push">{msg}</span><button className="btn quiet" onClick={() => void image()}>Save as image</button><button className="btn quiet" onClick={() => void wr.exportJson(s.sessionId).then((ok) => setMsg(ok ? 'Data saved.' : ''))}>Export data</button>
+      {ask ? <button className="btn danger" onClick={() => void wr.deleteSession(s.sessionId).then(leave, (e) => setMsg(why(e)))}>Delete for good</button> : <button className="btn quiet" onClick={() => setAsk(true)}>Delete</button>}</div>
+      <div ref={box} className="stack" style={{ gap: 28 }}><div><h1>{s.task}</h1><p className="hint" style={{ marginTop: 6 }}>{when(s.start)} to {hm(s.end)}</p></div><SummaryView s={s} /></div></div></div>
 }
 
-function History({ open }: { open(r: Receipt): void }) {
-  const [rows, set] = useState<SessionRow[] | null>(null), [ask, setAsk] = useState<number | 'all' | null>(null), [err, setErr] = useState('')
-  const load = () => void wr.sessions().then(set)
-  useEffect(load, [])
-  const del = async () => { try { await (ask === 'all' ? wr.deleteAll() : wr.deleteSession(ask as number)); setErr('') } catch (e) { setErr(why(e)) } setAsk(null); load() }
-  return <div className="stack"><h1>Receipts</h1>{err && <p className="err" role="alert">{err}</p>}
-    {rows?.length === 0 && <p>None yet. Finish a session and its receipt will be kept here.</p>}
-    <ul className="list">{rows?.map((r) => <li key={r.id}><div><div>{r.task}</div><div className="hint">{new Date(r.start).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</div></div>
-      {r.hasReceipt ? <button onClick={() => void wr.receipt(r.id).then((x) => x && open(x))}>Open</button> : <span className="hint">No receipt</span>}
-      {ask === r.id ? <button className="primary" onClick={() => void del()}>Delete for good</button> : <button onClick={() => setAsk(r.id)}>Delete</button>}</li>)}</ul>
-    {!!rows?.length && <div>{ask === 'all' ? <button className="primary" onClick={() => void del()}>Yes, delete every session</button> : <button onClick={() => setAsk('all')}>Delete everything</button>}</div>}</div>
-}
-
-function SettingsPage() {
+function SettingsPage({ any }: { any: boolean }) {
+  const [ask, setAsk] = useState(false), [wiped, setWiped] = useState('')
   const [s, set] = useState<SettingsView | null>(null), [key, setKey] = useState(''), [msg, setMsg] = useState('')
   useEffect(() => { void wr.getSettings().then(set) }, [])
   if (!s) return null
   const save = async () => { try { let n = await wr.saveSettings({ ...s, excluded: s.excluded.map((x) => x.trim()).filter(Boolean) }); if (key.trim()) n = await wr.setKey(key); set(n); setKey(''); setMsg('Saved.') } catch (e) { setMsg(why(e)) } }
   const edit = (p: Partial<SettingsView>) => { set({ ...s, ...p }); setMsg('') }
-  return <div className="stack"><h1>Settings and privacy</h1>
-    <section className="stack" style={{ gap: 8 }}><h2>What it looks at</h2>
+  const field = (name: string, k: 'model' | 'ollamaUrl' | 'byokUrl' | 'byokModel', hint = '', ph = '') => <label className="field"><span>{name}</span><input className="input" value={s[k]} placeholder={ph} onChange={(e) => edit({ [k]: e.target.value })} />{hint && <span className="hint">{hint}</span>}</label>
+  return <div className="stack" style={{ gap: 38 }}><h1>Settings</h1>
+    <section className="tight"><h2>What it looks at</h2>
       <p>Only the window in front, and only during a session you start. The image is judged and dropped; it is never written to disk. Keys, clicks and scrolls are counted, and which keys you press is never read. Webcam video never leaves the app.</p>
-      <p>Kept on this machine, unencrypted, until you delete it: app names and window titles, short activity labels that may quote your screen, the counts, and your receipts.</p></section>
-    <label className="field"><h2>Never look at these</h2><span className="hint">One per line. If the app name or window title contains it, nothing is captured. A site with an unhelpful title can still slip through.</span>
-      <textarea rows={8} value={s.excluded.join('\n')} onChange={(e) => edit({ excluded: e.target.value.split('\n') })} /></label>
-    <section className="stack" style={{ gap: 12 }}><h2>Local AI</h2><label className="field">Ollama model<input value={s.model} onChange={(e) => edit({ model: e.target.value })} /></label>
-      <label className="field">Ollama address<input value={s.ollamaUrl} placeholder="Leave empty to let the app run its own" onChange={(e) => edit({ ollamaUrl: e.target.value })} /><span className="hint">Must be on this machine. Cloud models are refused.</span></label></section>
-    <section className="stack" style={{ gap: 12 }}><h2>Your own key</h2><label className="field">Provider address (OpenAI-compatible)<input value={s.byokUrl} onChange={(e) => edit({ byokUrl: e.target.value })} /></label>
-      <label className="field">Model<input value={s.byokModel} onChange={(e) => edit({ byokModel: e.target.value })} /></label>
-      <label className="field">API key<input type="password" autoComplete="off" value={key} placeholder={s.hasKey ? 'Saved. Type a new one to replace it.' : ''} onChange={(e) => setKey(e.target.value)} /><span className="hint">Encrypted with Windows. Other programs running as you may still be able to decrypt it.</span></label></section>
-    <label className="row"><input type="checkbox" checked={s.hudInRecordings} onChange={(e) => edit({ hudInRecordings: e.target.checked })} />Show the status window in screen recordings, for filming</label>
-    <div className="row"><button className="primary" onClick={() => void save()}>Save settings</button><span role="status">{msg}</span></div></div>
+      <p>Kept on this machine, unencrypted, until you delete it: app names and window titles, short activity labels that may quote your screen, the counts, and your summaries.</p></section>
+    <section><label className="field"><h2>Never look at these</h2><span className="hint">One per line. If the app name or window title contains it, nothing is captured. A site with an unhelpful title can still slip through.</span>
+      <textarea className="input" rows={7} value={s.excluded.join('\n')} onChange={(e) => edit({ excluded: e.target.value.split('\n') })} /></label></section>
+    <section className="stack" style={{ gap: 14 }}><h2>Local AI</h2>{field('Ollama model', 'model')}{field('Ollama address', 'ollamaUrl', 'Must be on this machine. Cloud models are refused.', 'Leave empty to let the app run its own')}</section>
+    <section className="stack" style={{ gap: 14 }}><h2>Your own key</h2>{field('Provider address (OpenAI-compatible)', 'byokUrl')}{field('Model', 'byokModel')}
+      <label className="field"><span>API key</span><input className="input" type="password" autoComplete="off" value={key} placeholder={s.hasKey ? 'Saved. Type a new one to replace it.' : ''} onChange={(e) => setKey(e.target.value)} /><span className="hint">Encrypted with Windows. Other programs running as you may still be able to decrypt it.</span></label></section>
+    <section><label className="check"><input type="checkbox" checked={s.hudInRecordings} onChange={(e) => edit({ hudInRecordings: e.target.checked })} />Show the status window in screen recordings, for filming</label></section>
+    <div className="row"><button className="btn go" onClick={() => void save()}>Save settings</button><span role="status">{msg}</span></div>
+    {(any || wiped) && <section className="tight"><h2>Your data</h2><p className="hint" role="status">{wiped || 'Deleting removes every session from this machine. It cannot be undone.'}</p>{!wiped && <div>{ask ? <button className="btn danger" onClick={() => void wr.deleteAll().then(() => setWiped('Every session is deleted.'), (e) => { setAsk(false); setMsg(why(e)) })}>Yes, delete every session</button> : <button className="btn" onClick={() => setAsk(true)}>Delete every session</button>}</div>}</section>}</div>
 }
 
 createRoot(document.getElementById('root')!).render(<App />)

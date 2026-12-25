@@ -1,19 +1,19 @@
 import { countWords, outputScore } from './paste.ts'
 import { episodes, focusScore, switches } from './timeline.ts'
-import type { AiMode, Alert, CriterionResult, Receipt, Segment } from './types.ts'
+import type { AiMode, Alert, CriterionResult, Summary, Segment } from './types.ts'
 
-export interface ReceiptInput {
+export interface SummaryInput {
   sessionId: number; task: string; mode: AiMode; start: number; end: number; plannedMin: number
   criteria: CriterionResult[]; startText?: string; pasted: string | null; uncheckedChars: number
-  observed: string[]; alerts: Alert[]; segments: Segment[]; input: Receipt['input']
+  observed: string[]; alerts: Alert[]; segments: Segment[]; input: Summary['input']
 }
 
 const mins = (m: number) => (m < 1 ? `${Math.round(m * 60)}s` : `${Math.round(m)} min`)
 
-export function buildReceipt(i: ReceiptInput): Receipt {
+export function buildSummary(i: SummaryInput): Summary {
   const focus = focusScore(i.segments)
   const total = i.pasted ? countWords(i.pasted) : 0
-  const r: Receipt = {
+  const r: Summary = {
     sessionId: i.sessionId, task: i.task, mode: i.mode, start: i.start, end: i.end, plannedMin: i.plannedMin,
     claimedMin: (i.end - i.start) / 60000, focus, output: outputScore(i.criteria, i.pasted !== null), criteria: i.criteria,
     words: i.pasted !== null ? { total, added: i.startText ? total - countWords(i.startText) : null } : null,
@@ -36,9 +36,9 @@ function longestRun(segs: Segment[]): { min: number } {
   return { min: best / 60000 }
 }
 
-const places = (r: Receipt): string[] => [...new Set(r.alerts.filter((a) => a.kind === 'off_track').map((a) => /\(([^)]+)\)$/.exec(a.text)?.[1]).filter((x): x is string => !!x))].slice(0, 3)
+const places = (r: Summary): string[] => [...new Set(r.alerts.filter((a) => a.kind === 'off_track').map((a) => /\(([^)]+)\)$/.exec(a.text)?.[1]).filter((x): x is string => !!x))].slice(0, 3)
 
-function ruleNotes(r: Receipt): Pick<Receipt, 'notes' | 'change'> {
+function ruleNotes(r: Summary): Pick<Summary, 'notes' | 'change'> {
   const notes: string[] = []
   const long = longestRun(r.segments).min
   if (long >= 1) notes.push(`Longest focused stretch was ${mins(long)}.`)
