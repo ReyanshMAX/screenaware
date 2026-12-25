@@ -22,6 +22,11 @@ let store: Store
 let main: BrowserWindow | null = null
 let hud: BrowserWindow | null = null
 let cam: BrowserWindow | null = null
+/**
+ * Where the HUD sits, kept here because getBounds() is rounded at fractional display scales.
+ * Working the position out from it on every resize made the window creep down the screen.
+ */
+const hudAt = { x: 0, bottom: 0, height: 0 }
 let tray: Tray | null = null
 let live: Session | null = null
 /** Ended, waiting for the paste step. */
@@ -80,8 +85,9 @@ export function showMain(): void {
 
 function showHud(): void {
   const a = screen.getPrimaryDisplay().workArea
+  Object.assign(hudAt, { x: a.x + a.width - HUD.width - 16, bottom: a.y + a.height - 16, height: HUD.height })
   hud = new BrowserWindow({
-    ...HUD, x: a.x + a.width - HUD.width - 16, y: a.y + a.height - HUD.height - 16, frame: false, transparent: true, resizable: false, alwaysOnTop: true,
+    ...HUD, x: hudAt.x, y: hudAt.bottom - HUD.height, frame: false, transparent: true, resizable: false, alwaysOnTop: true,
     // Clicking it must not take focus from the work window, or capture would stop.
     skipTaskbar: true, focusable: false, show: false, maximizable: false, fullscreenable: false, title: 'WorkReceipt',
     webPreferences: { ...safePrefs, preload: preload('index') }
@@ -89,6 +95,16 @@ function showHud(): void {
   hud.setAlwaysOnTop(true, 'screen-saver')
   hud.setContentProtection(!settings().hudInRecordings)
   hud.once('ready-to-show', () => hud?.showInactive())
+  // will-move only fires for a drag by the user, so our own resizes never feed back into the anchor.
+  let dragged = false
+  hud.on('will-move', () => { dragged = true })
+  hud.on('moved', () => {
+    if (!dragged || !hud) return
+    dragged = false
+    const b = hud.getBounds()
+    hudAt.x = b.x
+    hudAt.bottom = b.y + b.height
+  })
   hud.on('closed', () => { hud = null })
   void hud.loadURL(pageUrl('hud'))
 }
@@ -228,8 +244,10 @@ function handlers(): void {
   })
   ipcMain.on('hud-height', (e, n: number) => {
     if (!hud || e.sender !== hud.webContents) return
-    const b = hud.getBounds(), height = Math.min(420, Math.max(60, Math.ceil(n)))
-    if (b.height !== height) hud.setBounds({ x: b.x, y: b.y + b.height - height, width: HUD.width, height })
+    const height = Math.min(420, Math.max(60, Math.ceil(n)))
+    if (height === hudAt.height) return
+    hudAt.height = height
+    hud.setBounds({ x: hudAt.x, y: hudAt.bottom - height, width: HUD.width, height })
   })
   ipcMain.on('face', (e, f) => { if (e.sender === cam?.webContents) live?.setFace(f) })
   ipcMain.on('face-state', (e, st) => { if (e.sender === cam?.webContents && live) { live.webcam = st; if (st === 'failed') { live.setFace(null); closeCam() } } })
