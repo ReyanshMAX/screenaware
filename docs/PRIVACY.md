@@ -1,6 +1,6 @@
 # Privacy
 
-This describes the planned design. Each claim must be tested before it appears in a submission.
+Each claim must be tested before it appears in a submission.
 
 A screen can show nearly anything, so the app looks only when you ask it to and keeps as little as it can.
 
@@ -11,7 +11,7 @@ Only during a session you start. An indicator stays visible throughout. A hotkey
 
 | Data | Used for | Kept |
 |---|---|---|
-| Image of the active window | Understanding the activity | Dropped after classification. Thumbnails only if you opt in for that session |
+| Image of the active window | Understanding the activity | Dropped after classification. Never written to disk |
 | App name and window title | Context, excluded apps | With the session |
 | Activity label and visible evidence | Timeline | With the session. May quote text from your screen |
 | Key, click, and scroll counts | Working rhythm | Counts only. Never which keys |

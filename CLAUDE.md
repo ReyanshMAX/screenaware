@@ -12,10 +12,17 @@ Electron, TypeScript, electron-vite, electron-builder, `node:sqlite`, `get-windo
 Both `get-windows` and `uiohook-napi` are native modules. Test them in a packaged build, not only in dev.
 
 ## Commands
-None yet. Add them here when the app is scaffolded.
+- `npm run dev`: run with hot reload. `npx electron . --data=<dir>` runs the last build with a separate data folder.
+- `npm test`, `npm run typecheck`
+- `npm run pack`: unpacked app in `release/win-unpacked`. `npm run dist`: installer.
+- `npm run replay`: static web replay in `dist-replay`.
+- `WorkReceipt.exe --kill=native --out=<file>` and `--kill=webcam --out=<file>`: kill tests 2 and 3.
+- `node kill-tests/run.mjs <model> <dev|images|pairs> [port]`: kill test 1. `python kill-tests/capture.py` rebuilds its images off-screen.
+- Dev only: `WR_SIM=<steps.json>` plays staged windows into the real loop. `WR_RECORD=<file>` records the status stream.
 
 ## Models
-- Default `qwen3-vl:8b-instruct`, fallback `qwen3-vl:4b-instruct`.
+- Default `qwen3-vl:4b-instruct`. `8b` works but takes about twice as long per frame on the Envy.
+- The app runs its own Ollama on 127.0.0.1:11435 with `OLLAMA_IGPU_ENABLE=1` (stock Ollama ignores Intel iGPUs) and `OLLAMA_NO_CLOUD=1`.
 - Never plain `qwen3-vl:8b` or `:4b`: those are Thinking builds and can run out of tokens before emitting JSON.
 - Use Ollama's `format` schema, `temperature: 0`, `num_ctx: 8192`. Validate the JSON anyway.
 

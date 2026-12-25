@@ -30,6 +30,13 @@
 | 24 | Work directly on `main` | User | One person, short deadline |
 | 25 | Hackathon rules are not a blocker | User | User checked: both events are running now and there are no issues |
 | 26 | The agent prepares the kill-test images | Claude | Replaces asking the user for 20 screenshots. Less personal data, but staged screens may be easier than real ones |
+| 27 | 4b is the default model, not 8b | Claude | 4b got 20 of 20 at about half the time per frame. New fact from kill test 1 |
+| 28 | The app runs its own Ollama process on port 11435 | Claude | Stock Ollama drops Intel iGPUs unless `OLLAMA_IGPU_ENABLE=1`. CPU took 72s a frame, iGPU 31s. Also lets us set `OLLAMA_NO_CLOUD=1` without touching the user's own setup |
+| 29 | Send the model 1280px, not native size | Claude | Replaces "do not shrink". 70s against 31s, no loss on the test set |
+| 30 | No confidence cutoff | Claude | It would have discarded two correct answers |
+| 31 | No AI progress claims; Stuck uses an unchanged screen only | Claude, documented fallback | 1b failed |
+| 32 | Credit waiting time to the off-track score | Claude | The verdict describes the moment of capture. Otherwise a 31s model delays every alert by 31s |
+| 33 | No session thumbnails | Claude | "Never written to disk" is simpler to promise and to test |
 
 ## Corrections to the original brief
 - `uiohook-napi` is not the only native dependency. `get-windows` 10.0.0 also uses a native addon on Windows and downloads or compiles it at install (checked in the npm package, Dec 24). `uiohook-napi` 1.5.5 ships a Windows x64 binary.

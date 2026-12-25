@@ -1,6 +1,6 @@
-import { framePrompt, FRAME_SCHEMA, type Classification, type FrameContext } from '../shared/prompt'
-import { better, checkResult, chunk, countCriterion } from '../shared/paste'
-import type { CriterionResult } from '../shared/types'
+import { framePrompt, FRAME_SCHEMA, type Classification, type FrameContext } from '../shared/prompt.ts'
+import { better, checkResult, chunk, countCriterion } from '../shared/paste.ts'
+import type { CriterionResult } from '../shared/types.ts'
 
 type Schema = Record<string, unknown>
 export interface Ask { prompt: string; schema: Schema; image?: Buffer; maxTokens: number; timeoutMs: number }

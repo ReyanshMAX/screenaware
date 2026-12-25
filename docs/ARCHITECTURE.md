@@ -1,6 +1,6 @@
 # Architecture
 
-Planned design. Nothing here is built. Constants are starting values to tune after the kill tests.
+Matches the code as of Dec 24. Constants are starting values except where kill-test numbers are quoted.
 
 ## Processes
 - **Main:** session state, capture, window polling, input counts, scoring, AI calls, storage, tray.
@@ -15,14 +15,14 @@ Every second, check the active window (app, title, bounds) and idle time. Then:
 
 1. App or title is excluded: capture nothing, record `private`.
 2. Otherwise capture the display holding the active window, at full resolution.
-3. Crop to the active window. Do not shrink it; small text must stay readable.
+3. Crop to the active window. For the model, scale the long side down to 1280px. Native size (1920px) took 70s a frame against 31s, and 4b still got 20 of 20 at 1280.
 4. Compare a hash with the last frame. If nearly identical, record `unchanged` and skip the model.
 5. Check the active window again. If it changed during capture, discard the frame.
 6. Classify, save the result, drop the frame.
 
-Frames stay in memory and are never written to disk unless the user opts into thumbnails for that session.
+Frames stay in memory and are never written to disk.
 
-The target interval is 30-60s plus window switches (after 3s, so alt-tabbing doesn't flood it). Only one classification runs at a time, and a newer frame replaces a waiting one. If kill test 1 shows 60s or more per frame, classify only on meaningful change and let the fast signals cover the gaps.
+The app looks every 10s but only asks the model on a new window (after 3s, so alt-tabbing doesn't flood it) or when the same window has visibly changed and 45s have passed. Only one classification runs at a time, and a newer frame replaces a waiting one. A frame takes about 31s on the iGPU, so: a verdict is reused for 5 minutes if the user returns to the same window, and when an off-task verdict arrives, the time spent waiting for it (up to 60s) is credited to the off-track score. The credit can't fire an alert by itself.
 
 The HUD uses `setContentProtection(true)` so it doesn't appear in captures. That may also hide it from recording software, so add a dev switch for filming the demo.
 
@@ -42,7 +42,7 @@ Sent: the cropped frame, task, criteria, last activity label, elapsed time, and 
 
 `mode` replaces the task-type picker: reading gets more time before Stuck fires than writing or coding does. Stuck, idle, and away are decided by the app, not the model.
 
-Confidence below 0.6 becomes `unclear`. Model confidence is poorly calibrated, so check this value against kill-test data. Text in a screenshot is data, never instructions; the prompt says so and output is limited to the schema.
+Confidence is stored but not used as a cutoff. In kill test 1 the two lowest scores (0.1 and 0.2) were both correct. `progress_delta` is not used: the model claimed progress in every pair, including the three with none. Text in a screenshot is data, never instructions; the prompt says so and output is limited to the schema.
 
 ## Scoring
 Two leaky integrate-and-fire scores, updated every second:
@@ -64,14 +64,14 @@ A steady drive settles at `drive * tau`. If that is under 100, it never fires on
 
 Head away plus idle fires at 215s. Off task plus head away fires at 61s.
 
-**Stuck, tau = 300s.** Builds only while on task with no progress.
+**Stuck, tau = 300s.** Builds only while on task and the screen has not moved for 20s. Progress means the picture changed by at least 0.15% of a 128x80 grey signature, which a caret or clock doesn't reach.
 
 | Mode | Drive/s | Fires at |
 |---|---|---|
 | Producing | 0.6 | 243s |
 | Consuming or other | 0.4 | 538s |
 
-- Vision results hold until the next one, for at most 3 minutes, then count as unknown.
+- A vision result applies only to the window it was made on, for at most 3 minutes unless the picture is unchanged. Then it counts as unknown.
 - On-task evidence removes the vision drive and halves the off-track score. Progress halves the stuck score.
 - `unclear`, private, break, and Away add nothing.
 - Slow typing adds nothing. Bursts and pauses are shown as context.
@@ -100,7 +100,7 @@ interface Provider {
 ```
 Alerts use templates, not the model.
 
-- **Local:** Ollama's native API, needed to set `num_ctx`. Loopback addresses only. Reject cloud-hosted models, because Ollama can forward those off the machine.
+- **Local:** Ollama's native API, needed to set `num_ctx`. The app starts its own Ollama process with the integrated GPU enabled and cloud features disabled, and stops it on quit. Loopback addresses only. Reject cloud-hosted models, because Ollama can forward those off the machine.
 - **BYOK:** one OpenAI-compatible client with a configurable base URL. We can test it against Ollama's compatible endpoint, not against paid providers.
 - **Off:** no provider.
 
@@ -119,6 +119,7 @@ A real quote doesn't prove the criterion is met; it only rules out invented evid
 | `sessions` | task, criteria, planned minutes, mode, start, end |
 | `observations` | time, app, title, result, latency |
 | `signals` | per-interval input counts, idle, face and head direction |
+| `segments` | the state timeline |
 | `events` | alerts with causes, breaks, switches, private intervals |
 | `receipts` | scores with inputs, criteria results, quotes, word counts |
 
