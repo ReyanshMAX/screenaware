@@ -65,6 +65,8 @@ export interface LiveStatus {
   approval: 'not_needed' | 'waiting_for_window' | 'waiting_for_user' | 'approved'
   marks: Record<string, 'on_task' | 'off_task'>
   appsSeen: string[]
+  /** The private-window check failed, so only titles are used. */
+  titlesOnly: boolean
   webcam: 'off' | 'starting' | 'on' | 'failed'
   segments: Segment[]
 }

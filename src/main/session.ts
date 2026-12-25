@@ -2,6 +2,7 @@ import type { NativeImage } from 'electron'
 import { EventEmitter } from 'node:events'
 import { changedFraction, signature, type ActiveWin } from './capture'
 import { startInput, stopInput, takeCounts } from './input'
+import { PrivateCheck } from './private-check'
 import type { Provider } from './provider'
 import type { WindowSource } from './source'
 import type { Store } from './store'
@@ -65,6 +66,7 @@ export class Session extends EventEmitter {
   private lastActivity = ''
   private savedAt = 0
   private over = false
+  private priv = new PrivateCheck()
 
   contract: Contract
   private store: Store
@@ -92,6 +94,7 @@ export class Session extends EventEmitter {
     if (this.timer) clearInterval(this.timer)
     this.saveSignals(Date.now())
     stopInput()
+    this.priv.stop()
     this.waiting = null
     this.preview = null
     this.store.saveSegments(this.id, this.timeline.segments())
@@ -178,7 +181,7 @@ export class Session extends EventEmitter {
 
   private async watchWindow(now: number): Promise<void> {
     const w = await this.source.active().catch(() => null)
-    const kind = !w ? 'none' : w.processId === process.pid ? 'self' : isExcluded(this.excluded(), w.app, w.title) ? 'private' : 'normal'
+    const kind = !w ? 'none' : w.processId === process.pid ? 'self' : isExcluded(this.excluded(), w.app, w.title) || (w.processId > 0 && this.priv.isPrivate(w.id, w.app)) ? 'private' : 'normal'
     const key = kind === 'normal' ? windowKey(w!.app, w!.title) : kind
     if (key !== this.key) {
       this.key = key
@@ -357,7 +360,7 @@ export class Session extends EventEmitter {
       offTrack: this.engine.offTrack.value, stuck: this.engine.stuck.value, alert: this.alert,
       capturing: !this.over && !this.paused && this.kind === 'normal', classifying: this.running !== null,
       paused: this.paused, quietUntil: this.quietUntil, mode: this.contract.mode, aiError: this.aiError, approval: this.approval,
-      marks: { ...this.contract.marks }, appsSeen: [...this.apps], webcam: this.webcam, segments: this.timeline.segments()
+      marks: { ...this.contract.marks }, appsSeen: [...this.apps], webcam: this.webcam, titlesOnly: this.priv.broken, segments: this.timeline.segments()
     }
   }
 }

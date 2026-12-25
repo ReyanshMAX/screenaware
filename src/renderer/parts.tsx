@@ -77,6 +77,7 @@ export function HudView({ s, on }: { s: LiveStatus; on: HudActions }) {
     <div className="meter" title={`Off-track ${Math.round(s.offTrack)}, stuck ${Math.round(s.stuck)}, alert at 100`}><i className={s.stuck > s.offTrack ? 'st' : ''} style={{ width: `${Math.min(100, top)}%` }} /></div>
     {s.aiError && <div className="warn">{s.aiError}</div>}
     {s.webcam === 'failed' && <div className="warn">Webcam unavailable. Carrying on without it.</div>}
+    {s.titlesOnly && <div className="warn">Can't detect Incognito windows. Pause before opening one.</div>}
     {s.quietUntil > Date.now() && <div className="warn">Alerts are quiet until {hm(s.quietUntil)}.</div>}
     {s.alert ? <div className="alert" role="alert">
       <p>{s.alert.text}</p>

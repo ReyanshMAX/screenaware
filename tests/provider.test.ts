@@ -17,6 +17,12 @@ test('invalid JSON is retried once, then fails rather than guessing', async () =
   await assert.rejects(bad.classifyFrame(frame, Buffer.alloc(0)))
   assert.equal(n, 2)
 })
+test('a timeout restarts the runner before the retry', async () => {
+  let n = 0, restarts = 0
+  const p = new Provider(async () => { if (!n++) throw new DOMException('slow', 'TimeoutError'); return JSON.stringify(good) }, async () => { restarts++ })
+  assert.equal((await p.classifyFrame(frame, Buffer.alloc(0))).state, 'on_task')
+  assert.equal(restarts, 1)
+})
 test('out-of-schema classifications are rejected', () => {
   assert.equal(parseClassification(JSON.stringify({ ...good, state: 'ON' })), null)
   assert.equal(parseClassification(JSON.stringify({ ...good, confidence: 'high' })), null)

@@ -62,7 +62,9 @@ export async function assertLocalModel(url: string, model: string): Promise<void
 }
 
 /** Stops only the process this app started, including its model runner. */
-export function stopOllama(): void {
-  if (child?.pid) spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true })
+export function stopOllama(): boolean {
+  if (!child?.pid) return false
+  spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true })
   child = null
+  return true
 }

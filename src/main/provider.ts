@@ -70,13 +70,18 @@ export const MAX_CHUNKS = 6
 
 export class Provider {
   private send: Transport
-  constructor(send: Transport) { this.send = send }
+  private recover: (() => Promise<void>) | undefined
+  constructor(send: Transport, recover?: () => Promise<void>) { this.send = send; this.recover = recover }
 
   /** One retry, then give up. Never invents a result. */
   private async ask<T>(a: Ask, parse: (raw: string) => T | null): Promise<T> {
     let err: unknown = new Error('The model reply was not valid JSON.')
     for (let i = 0; i < 2; i++) {
-      try { const v = parse(await this.send(a)); if (v !== null) return v } catch (e) { err = e }
+      try { const v = parse(await this.send(a)); if (v !== null) return v } catch (e) {
+        err = e
+        // A runner that hangs on the GPU stays hung. Restart it before trying again.
+        if (e instanceof Error && e.name === 'TimeoutError') await this.recover?.().catch(() => {})
+      }
     }
     throw err
   }

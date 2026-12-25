@@ -45,7 +45,7 @@ API keys are encrypted with Electron `safeStorage`, which uses Windows DPAPI. Ot
 ## Limits
 - A notification that appears over the active window can end up in the image.
 - Exclusion depends on app names and window titles. A site with an unhelpful title can slip through.
-- Private browser windows are recognised by title, which varies by browser.
+- Private browser windows: Edge and Firefox say so in the title. Chrome does not, so the app reads the window's accessibility name once per browser window and captures nothing until it has the answer. Tested with Chrome Incognito and Edge InPrivate on Dec 24. If that check stops working, the status window says so.
 - The session database is not encrypted. Anyone with access to your Windows account can read it.
 - Deleting removes data from the app's database. It is not a forensic wipe.
 - This is for watching your own work. It is not built for monitoring someone else.

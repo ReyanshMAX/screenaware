@@ -48,7 +48,7 @@ async function makeProvider(mode: AiMode): Promise<Provider | null> {
   }
   const url = await ensureOllama(s.ollamaUrl)
   await assertLocalModel(url, s.model)
-  return new Provider(ollamaTransport(url, s.model))
+  return new Provider(ollamaTransport(url, s.model), async () => { if (stopOllama()) await ensureOllama(s.ollamaUrl) })
 }
 
 function lockDown(): void {

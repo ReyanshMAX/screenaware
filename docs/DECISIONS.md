@@ -37,6 +37,8 @@
 | 31 | No AI progress claims; Stuck uses an unchanged screen only | Claude, documented fallback | 1b failed |
 | 32 | Credit waiting time to the off-track score | Claude | The verdict describes the moment of capture. Otherwise a 31s model delays every alert by 31s |
 | 33 | No session thumbnails | Claude | "Never written to disk" is simpler to promise and to test |
+| 34 | Read the accessibility name to spot Chrome Incognito | Claude | Tested: the window title is just "Example Domain - Google Chrome", so title matching misses it |
+| 35 | Restart our Ollama after a timeout | Claude | The 8b runner hung for 5 minutes on the iGPU during kill test 1 and never recovered by itself |
 
 ## Corrections to the original brief
 - `uiohook-napi` is not the only native dependency. `get-windows` 10.0.0 also uses a native addon on Windows and downloads or compiles it at install (checked in the npm package, Dec 24). `uiohook-napi` 1.5.5 ships a Windows x64 binary.
