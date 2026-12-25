@@ -13,3 +13,4 @@ captures/
 *.sqlite*
 
 src/renderer/public/mediapipe/wasm/
+dist-replay/

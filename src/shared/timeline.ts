@@ -12,13 +12,21 @@ export class Timeline {
     if (s.state === 'drifting') this.back((x) => x.state === 'unscored' && x.vision === 'off_task', (x) => { x.state = 'drifting' })
   }
 
-  /** A frame takes a while to classify. Label the wait with the verdict on that same window. */
-  verdict(key: string, vision: Vision, activity: string, since: number): void {
-    this.back((x) => x.t >= since && x.key === key && x.vision === 'none', (x) => {
+  /**
+   * A frame takes a while to classify. Labels the unjudged seconds on that same window since
+   * `since` and returns how many there were.
+   */
+  verdict(key: string, vision: Vision, activity: string, since: number): number {
+    let n = 0
+    for (let i = this.secs.length - 1; i >= 0 && this.secs[i]!.t >= since; i--) {
+      const x = this.secs[i]!
+      if (x.key !== key || x.vision !== 'none') continue
       x.vision = vision
       x.activity = activity
       if (vision === 'on_task' && x.state === 'unscored') x.state = 'locked_in'
-    })
+      n++
+    }
+    return n
   }
 
   private back(match: (s: Sec) => boolean, apply: (s: Sec) => void): void {
@@ -60,6 +68,6 @@ export function episodes(segments: Segment[], state: State): number {
 
 export function switches(segments: Segment[]): number {
   let n = 0, app = ''
-  for (const s of segments) { if (!s.app) continue; if (app && s.app !== app) n++; app = s.app }
+  for (const s of segments) { if (!s.app || s.state === 'private') continue; if (app && s.app !== app) n++; app = s.app }
   return n
 }

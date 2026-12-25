@@ -50,6 +50,11 @@ export class ScoreEngine {
   /** Call once per new verdict, not every second. */
   onTaskEvidence(): void { this.offTrack.halve() }
   progress(): void { this.stuck.halve() }
+  /** Off-task seconds that passed while the model was still answering. Can raise the score, never fire it. */
+  creditOffTask(sec: number): void {
+    if (this.offTrack.refractory > 0) return
+    this.offTrack.value = Math.min(FIRE - 1, this.offTrack.value + DRIVE.visionOff * sec)
+  }
 
   step(dt: number, s: Signals): StepResult {
     const away = isAway(s)

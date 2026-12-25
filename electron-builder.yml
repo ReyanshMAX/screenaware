@@ -5,5 +5,5 @@ files: ["out/**", "package.json"]
 # Both native modules ship N-API prebuilds, which are ABI-stable. Nothing to compile.
 npmRebuild: false
 asarUnpack: ["**/*.node", "node_modules/get-windows/**", "node_modules/uiohook-napi/**"]
-win: { target: nsis }
+win: { target: nsis, icon: icon.ico }
 nsis: { oneClick: false, allowToChangeInstallationDirectory: true, artifactName: "WorkReceipt-Setup-${version}.${ext}" }

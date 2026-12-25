@@ -1,0 +1,31 @@
+import { app, nativeImage, powerMonitor, type NativeImage } from 'electron'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { captureWindow, getActiveWindow, type ActiveWin } from './capture'
+
+export interface WindowSource {
+  active(): Promise<ActiveWin | null>
+  capture(w: ActiveWin): Promise<NativeImage | null>
+  idle(): number
+}
+
+export const realSource: WindowSource = { active: getActiveWindow, capture: captureWindow, idle: () => powerMonitor.getSystemIdleTime() }
+
+interface Step { sec: number; app: string; title: string; image: string; idle?: number }
+
+/** Dev only: plays staged windows from a script, so the loop can be tested without watching anyone's screen. */
+export function simSource(file: string): WindowSource {
+  if (app.isPackaged) throw new Error('Simulation is a development tool.')
+  const steps = JSON.parse(readFileSync(file, 'utf8')) as Step[]
+  const t0 = Date.now()
+  const now = (): { s: Step; i: number; at: number } => {
+    let left = (Date.now() - t0) / 1000
+    for (const [i, s] of steps.entries()) { if (left < s.sec) return { s, i, at: left }; left -= s.sec }
+    return { s: steps.at(-1)!, i: steps.length - 1, at: 0 }
+  }
+  return {
+    active: async () => { const { s, i } = now(); return { id: i + 1, app: s.app, title: s.title, processId: -1, path: '', bounds: { x: 0, y: 0, width: 1, height: 1 } } },
+    capture: async () => nativeImage.createFromPath(join(dirname(file), now().s.image)),
+    idle: () => { const { s, at } = now(); return s.idle === undefined ? 0 : s.idle + at }
+  }
+}
