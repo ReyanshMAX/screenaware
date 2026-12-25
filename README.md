@@ -32,4 +32,4 @@ What we have not found elsewhere in one tool: treating being stuck as different 
 
 ## Docs
 
-[Product](docs/PRODUCT.md) | [Architecture](docs/ARCHITECTURE.md) | [Privacy](docs/PRIVACY.md) | [Decisions](docs/DECISIONS.md) | [Open questions](docs/OPEN_QUESTIONS.md) | [Build log](docs/BUILD_LOG.md)
+[Product](docs/PRODUCT.md) | [Architecture](docs/ARCHITECTURE.md) | [Privacy](docs/PRIVACY.md) | [Decisions](docs/DECISIONS.md) | [Open questions](docs/OPEN_QUESTIONS.md) | [Build log](docs/BUILD_LOG.md) | [Submission draft](docs/SUBMISSION.md)

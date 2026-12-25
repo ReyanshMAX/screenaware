@@ -50,6 +50,7 @@ export function ReceiptView({ r }: { r: Receipt }) {
         <span>{c.criterion}</span><span className={`tag ${c.status}`}>{c.how === 'self-reported' ? (c.status === 'met' ? 'ticked by you' : 'not ticked') : c.status}</span>
         {c.quote && <q>{c.quote}</q>}{c.note && <small>{c.note}</small>}
       </li>)}</ul>}
+      {r.criteria.some((c) => c.quote) && <p style={{ marginTop: 10 }}><small>Each quote is really in your work. Whether it proves the point is the model's judgement, so read it.</small></p>}
       {r.uncheckedChars > 0 && <p><small>{r.uncheckedChars.toLocaleString()} characters of the pasted work were not checked.</small></p>}
     </section>
     {r.observed.length > 0 && <section><h3>Observed on screen, not verified</h3><ul style={{ gap: 2 }}>{r.observed.map((x) => <li key={x}>{x}</li>)}</ul></section>}
