@@ -72,7 +72,7 @@ Head away plus idle fires at 215s. Off task plus head away fires at 61s.
 | Consuming or other | 0.4 | 538s |
 
 - A vision result applies only to the window it was made on, for at most 3 minutes unless the picture is unchanged. Then it counts as unknown.
-- On-task evidence removes the vision drive and halves the off-track score. Progress halves the stuck score.
+- On-task evidence removes the vision drive and halves the off-track score. Progress halves the stuck score, and so does moving to another window.
 - `unclear`, private, break, and Away add nothing.
 - Slow typing adds nothing. Bursts and pauses are shown as context.
 - Each alert stores the signals that caused it, and the UI shows them.

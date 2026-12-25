@@ -184,6 +184,8 @@ export class Session extends EventEmitter {
     const kind = !w ? 'none' : w.processId === process.pid ? 'self' : isExcluded(this.excluded(), w.app, w.title) || (w.processId > 0 && this.priv.isPrivate(w.id, w.app)) ? 'private' : 'normal'
     const key = kind === 'normal' ? windowKey(w!.app, w!.title) : kind
     if (key !== this.key) {
+      // Moving between work windows is visible movement, so it eases the stuck score like any other change.
+      if (kind === 'normal' && this.kind === 'normal') this.engine.progress()
       this.key = key
       this.keySince = now
       this.sig = this.anchor = null

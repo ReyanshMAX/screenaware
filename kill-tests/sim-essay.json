@@ -1,7 +1,7 @@
-[{"sec":130,"app":"Microsoft Word","title":"French Revolution essay - Word","image":"images/prog1a.png"},
- {"sec":100,"app":"Google Chrome","title":"Estates General of 1789 - Wikipedia - Google Chrome","image":"images/on02.png"},
- {"sec":60,"app":"Microsoft Word","title":"French Revolution essay - Word","image":"images/same1b.png"},
- {"sec":190,"app":"Google Chrome","title":"Rick Astley - Never Gonna Give You Up (Official Video) - YouTube - Google Chrome","image":"images/off01.png"},
- {"sec":30,"app":"Google Chrome","title":"Chase Bank - Google Chrome","image":"images/off02.png"},
- {"sec":330,"app":"Microsoft Word","title":"French Revolution essay - Word","image":"images/same1a.png","idle":0},
- {"sec":9999,"app":"Microsoft Word","title":"French Revolution essay - Word","image":"images/prog1b.png"}]
+[{"sec": 100, "app": "Microsoft Word", "title": "French Revolution essay - Word", "image": "images/prog1a.png"},
+ {"sec": 80, "app": "Google Chrome", "title": "Estates General of 1789 - Wikipedia - Google Chrome", "image": "images/on02.png"},
+ {"sec": 45, "app": "Microsoft Word", "title": "French Revolution essay - Word", "image": "images/same1b.png"},
+ {"sec": 150, "app": "Google Chrome", "title": "Rick Astley - Never Gonna Give You Up (Official Video) - YouTube - Google Chrome", "image": "images/off01.png"},
+ {"sec": 20, "app": "Google Chrome", "title": "Chase Bank - Google Chrome", "image": "images/off02.png"},
+ {"sec": 300, "app": "Microsoft Word", "title": "French Revolution essay - Word", "image": "images/same1a.png", "idle": 0},
+ {"sec": 9999, "app": "Microsoft Word", "title": "French Revolution essay - Word", "image": "images/prog1b.png"}]
