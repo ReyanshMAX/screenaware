@@ -33,7 +33,7 @@ Stock Ollama ignores Intel integrated GPUs. Turning that on took a frame from 72
 - Tested on one laptop.
 
 ## Judge path
-1. Web replay: TODO link.
+1. Web replay: https://screenaware.vercel.app
 2. Windows download: https://github.com/ReyanshMAX/screenaware/releases/latest The installer is not signed, so Windows may show a SmartScreen warning.
 
 ## Filming
