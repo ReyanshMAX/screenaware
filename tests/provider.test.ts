@@ -68,3 +68,8 @@ test('skipping the paste gives no Output number', () => {
   assert.equal(r.output.label, 'unverified')
   assert.equal(r.focus.value, 100)
 })
+test('advice names where the drifting happened, even with no alert', () => {
+  const seg = (state: 'locked_in' | 'drifting', a: number, b: number, place: string) => ({ state, start: a * 1000, end: b * 1000, app: 'Chrome', place, activity: '' })
+  const r = buildSummary({ sessionId: 1, task: 't', mode: 'local', start: 0, end: 100000, plannedMin: 5, criteria: [], pasted: null, uncheckedChars: 0, observed: [], alerts: [], segments: [seg('locked_in', 0, 45, 'Word'), seg('drifting', 45, 92, 'YouTube'), seg('drifting', 92, 100, 'Reddit')], input: null })
+  assert.equal(r.change, 'Close YouTube before you start.')
+})

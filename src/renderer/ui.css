@@ -19,7 +19,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3
 h3 { font-size: 15px; font-weight: 700; }
 button, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2.5px solid var(--orange); outline-offset: 3px; }
-.btn { border: 0; background: var(--raise); padding: 11px 18px; border-radius: 8px; font-weight: 650; line-height: 1.25; cursor: pointer; white-space: nowrap; transition: background .15s; }
+.btn { border: 0; color: var(--alabaster); background: var(--raise); padding: 11px 18px; border-radius: 8px; font-weight: 650; line-height: 1.25; cursor: pointer; white-space: nowrap; transition: background .15s; }
 .btn:hover { background: var(--dusk); }
 .btn.go { background: var(--orange); color: var(--ink); font-weight: 750; } .btn.go:hover { background: #ff9a55; }
 .btn.quiet { background: none; color: var(--soft); padding: 6px 10px; font-weight: 550; } .btn.quiet:hover { color: var(--alabaster); background: var(--raise); }
@@ -79,8 +79,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
 /* Timeline */
 .trace { position: relative; border-radius: 5px; background: var(--prussian); } .trace .clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
-.trace .clip i { position: absolute; inset-block: 0; min-width: 1.5px; box-shadow: inset -2px 0 0 var(--ink); }
-.t-locked_in { background: var(--locked_in); } .t-stuck { background: var(--stuck); } .t-drifting { background: var(--drifting); } .t-away { background: var(--away); } .t-break, .t-unscored { background: var(--other); } .t-private { background: repeating-linear-gradient(135deg, var(--other) 0 4px, var(--dusk) 4px 6px); }
+.trace .clip i { position: absolute; inset-block: 0; min-width: 1.5px; box-shadow: inset -1px 0 0 var(--ink); }
+.t-locked_in { background: var(--locked_in); } .t-stuck { background: var(--stuck); } .t-drifting { background: var(--drifting); } .t-away { background: var(--away); } .t-break { background: var(--other); } .t-private { background: repeating-linear-gradient(135deg, var(--other) 0 4px, var(--dusk) 4px 6px); }
 .trace .cross, .trace .now { position: absolute; inset-block: -6px; width: 2px; margin-left: -1px; background: #fff; border-radius: 1px; pointer-events: none; }
 .ticks { position: relative; height: 20px; margin-top: 9px; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; } .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; } .ticks span.first { transform: none; } .ticks span.last { transform: translateX(-100%); }
 .key { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; color: var(--soft); } .key i { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 3px; vertical-align: -1px; } .key b { color: var(--alabaster); font-weight: 650; }

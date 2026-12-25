@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import type { SettingsView } from '../shared/api'
 import type { AiMode, LiveStatus, SessionRecord, Summary } from '../shared/types'
 import { splitOf } from '../shared/stats'
-import { dur, hm, Key, STATE_NAME, Ticks, Trace } from './charts'
+import { dur, hm, Key, liveName, Ticks, Trace } from './charts'
 import { Home, LibraryPage, StatsPage } from './home'
 import { AlertButtons, clock } from './parts'
 import { Spine, toneOf, when } from './shelf'
@@ -19,7 +19,7 @@ type View = { at: 'home' } | { at: 'new' } | { at: 'live' } | { at: 'finish' } |
 /** Runs a screen change as a view transition, so the clicked book travels to the page it opens. */
 function morph(change: () => void, book?: HTMLElement) {
   const el = book?.querySelector<HTMLElement>('.cover')
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
+  if (document.hidden || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
   if (el) el.style.viewTransitionName = 'book'
   document.startViewTransition(() => flushSync(() => { if (el) el.style.viewTransitionName = ''; change() }))
 }
@@ -45,7 +45,7 @@ function App() {
   const nav = (at: 'home' | 'library' | 'stats' | 'settings', name: string) => <button className="nav" aria-current={view.at === at || (view.at === 'summary' && view.back === at) ? 'page' : undefined} onClick={() => go({ at })}>{name}</button>
   const narrow = view.at === 'new' || view.at === 'finish' || view.at === 'settings'
   return <><nav className="bar" aria-label="Main"><span className="brand">screenaware</span>{nav('home', 'Home')}{nav('library', 'Library')}{nav('stats', 'Stats')}{nav('settings', 'Settings')}
-      {live ? <button className="btn go" onClick={() => go({ at: 'live' })}><b>{clock(live.elapsedSec)}</b> {STATE_NAME[live.state]}</button> : <button className="btn go" onClick={begin}>Start session</button>}</nav>
+      {live ? view.at !== 'live' && <button className="btn go" onClick={() => go({ at: 'live' })}><b>{clock(live.elapsedSec)}</b> {liveName(live)}</button> : <button className="btn go" onClick={begin}>Start session</button>}</nav>
     <main className="page"><div className={narrow ? 'narrow' : ''}>
       {view.at === 'home' && <Home records={past} live={live} begin={begin} open={open('home')} goLive={() => go({ at: 'live' })} />}
       {view.at === 'library' && <LibraryPage records={past} open={open('library')} begin={begin} />}
@@ -106,15 +106,15 @@ function Live({ s }: { s: LiveStatus }) {
     <p>Nothing has been sent yet. If you approve, frames like this one go to your provider for the rest of this session, along with the text below. At the end, so do any work you paste and your goals. Your provider's own retention policy applies.</p>
     <div className="row"><button className="btn go" onClick={() => void wr.approve(true)}>Approve and send for this session</button><button className="btn" onClick={() => void wr.approve(false)}>Send nothing, continue with AI off</button></div>
     <img src={preview.image} alt="The window image that would be sent" /><pre>{preview.text}</pre></div>
-  const now = s.startedAt + s.elapsedSec * 1000, to = Math.max(s.startedAt + s.plannedMin * 60000, now), len = (to - s.startedAt) / 60000
-  const step = [5, 10, 15, 30, 60, 120].find((x) => len / x <= 7) ?? 240, tone = s.state === 'locked_in' || s.state === 'stuck' || s.state === 'drifting' ? s.state : 'other'
+  const now = s.startedAt + s.elapsedSec * 1000, to = Math.max(now, s.startedAt + Math.min(s.plannedMin, Math.max(5, (s.elapsedSec / 60) * 1.35)) * 60000), len = (to - s.startedAt) / 60000
+  const step = [1, 2, 5, 10, 15, 30, 60, 120].find((x) => len / x <= 7) ?? 240, tone = s.state === 'locked_in' || s.state === 'stuck' || s.state === 'drifting' ? s.state : 'other'
   const doing = s.state === 'private' ? 'An excluded window is in front. It is not captured.' : s.paused ? 'Capture is paused.' : s.activity || (s.classifying ? 'Reading this window' : s.app || 'Switch to your work to begin.')
   const lost = splitOf(s.segments).drifting
-  return <div className="open"><Spine tone="tone0" className="spine" title={s.task} pct={clock(s.elapsedSec)} min={s.plannedMin} seed={1}><span className="fill" style={{ height: `${Math.min(100, (s.elapsedSec / 60 / s.plannedMin) * 100)}%` }} /></Spine>
+  return <div className="open"><Spine tone="tone0" className="spine" title={s.task} pct="" min={s.plannedMin} seed={1}><span className="fill" style={{ height: `${Math.min(100, (s.elapsedSec / 60 / s.plannedMin) * 100)}%` }} /></Spine>
     <div className="stack" style={{ gap: 32 }}>
       <div className="row" style={{ alignItems: 'flex-start' }}><h1 style={{ flex: 1, minWidth: 240 }}>{s.task}</h1><button className="btn" onClick={() => void wr.toggleBreak()}>{s.paused ? 'Resume' : 'Take a break'}</button><button className="btn go" onClick={() => void wr.requestEnd()}>End session</button></div>
       {s.alert && <section className={`alarm ${s.alert.kind}`} role="alert"><h2>{s.alert.text}</h2><AlertButtons cls="btn" kind={s.alert.kind} act={(a) => void wr.act(a)} /></section>}
-      <div className="figs"><div className="fig"><div className="big num">{clock(s.elapsedSec)}</div><span>of {dur(s.plannedMin)} planned</span></div><div style={{ minWidth: 260 }}><div className="state"><i className={`c-${tone}`} />{STATE_NAME[s.state]}</div><p className="hint">{doing}</p></div>{lost > 0 && <div className="fig"><strong>{dur(lost)}</strong><span>drifting so far</span></div>}</div>
+      <div className="figs"><div className="fig"><div className="big num">{clock(s.elapsedSec)}</div><span>of {dur(s.plannedMin)} planned</span></div><div style={{ minWidth: 260 }}><div className="state"><i className={`c-${tone}`} />{liveName(s)}</div><p className="hint">{doing}</p></div>{lost > 0 && <div className="fig"><strong>{dur(lost)}</strong><span>drifting so far</span></div>}</div>
       <section><Trace segments={s.segments} from={s.startedAt} to={to} height={54} explore><div className="now" style={{ left: `${((now - s.startedAt) / (to - s.startedAt)) * 100}%` }} /></Trace>
         <Ticks from={s.startedAt} to={to} at={Array.from({ length: Math.floor(len / step) + 1 }, (_, i) => s.startedAt + i * step * 60000)} format={(t) => dur((t - s.startedAt) / 60000)} /><div style={{ marginTop: 10 }}><Key split={splitOf(s.segments)} /></div></section>
       {(s.aiError || s.titlesOnly || s.webcam === 'failed') && <p className="err">{s.aiError ?? (s.titlesOnly ? "Can't detect Incognito windows. Pause before opening one." : 'Webcam unavailable. Carrying on without it.')}</p>}

@@ -36,7 +36,13 @@ function longestRun(segs: Segment[]): { min: number } {
   return { min: best / 60000 }
 }
 
-const places = (r: Summary): string[] => [...new Set(r.alerts.filter((a) => a.kind === 'off_track').map((a) => /\(([^)]+)\)$/.exec(a.text)?.[1]).filter((x): x is string => !!x))].slice(0, 3)
+/** Where the drifting happened, longest first. Sessions from before 0.3 have no place, so their alerts are used. */
+function places(r: Summary): string[] {
+  const m = new Map<string, number>()
+  for (const s of r.segments) if (s.state === 'drifting' && s.place) m.set(s.place, (m.get(s.place) ?? 0) + s.end - s.start)
+  const found = [...m].filter(([, ms]) => ms >= 15000).sort((a, b) => b[1] - a[1]).map(([p]) => p)
+  return (found.length ? found : [...new Set(r.alerts.filter((a) => a.kind === 'off_track').map((a) => /\(([^)]+)\)$/.exec(a.text)?.[1]).filter((x): x is string => !!x))]).slice(0, 3)
+}
 
 function ruleNotes(r: Summary): Pick<Summary, 'notes' | 'change'> {
   const notes: string[] = []

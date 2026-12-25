@@ -57,17 +57,29 @@ test('moving again after a stuck alert ends the stuck spell', () => {
   e.progress()
   assert.equal(e.step(1, still).state, 'locked_in')
 })
-test('late verdicts label the wait, and drift claims its run-up', () => {
+test('once a window is judged, all its earlier unjudged time is relabeled', () => {
+  const t = new Timeline(), add = (from: number, to: number, key: string, vision: 'none' | 'off_task' = 'none') => { for (let i = from; i < to; i++) t.add({ t: i * 1000, state: vision === 'none' ? 'unscored' : 'drifting', vision, key, app: key, place: key, activity: '' }) }
+  add(0, 20, 'word'); add(20, 40, 'youtube'); add(40, 70, 'word')
+  // Judged on the second visit: the first visit is filled in too, but only the current wait is returned.
+  assert.equal(t.verdict('word', 'on_task', 'writing', 40000), 30)
+  t.verdict('youtube', 'unclear', '', 20000)
+  assert.equal(t.verdict('youtube', 'off_task', 'video', 20000), 0)
+  assert.deepEqual(t.segments().map((s) => [s.state, (s.end - s.start) / 1000]), [['locked_in', 20], ['drifting', 20], ['locked_in', 30]])
+  assert.equal(focusScore(t.segments()).notScoredMin, 0)
+  assert.equal(episodes(t.segments(), 'drifting'), 1)
+  t.correct('youtube')
+  assert.equal(focusScore(t.segments()).value, 100)
+})
+test('marking an app fills in its unjudged time but leaves judged time alone', () => {
   const t = new Timeline()
-  for (let i = 0; i < 30; i++) t.add({ t: i * 1000, state: 'unscored', vision: 'none', key: 'a', app: 'Word', place: 'Word', activity: '' })
-  t.verdict('a', 'on_task', 'writing', 0)
-  assert.equal(focusScore(t.segments()).lockedMin, 0.5)
-  for (let i = 30; i < 60; i++) t.add({ t: i * 1000, state: 'unscored', vision: 'off_task', key: 'b', app: 'Chrome', place: 'Chrome', activity: 'video' })
-  t.add({ t: 60000, state: 'drifting', vision: 'off_task', key: 'b', app: 'Chrome', place: 'Chrome', activity: 'video' })
-  const s = t.segments()
-  assert.equal(s.length, 2)
-  assert.equal(focusScore(s).value, 49)
-  assert.equal(episodes(s, 'drifting'), 1)
+  t.add({ t: 0, state: 'unscored', vision: 'none', key: 'a', app: 'Chrome', place: '', activity: '' })
+  t.add({ t: 1000, state: 'drifting', vision: 'off_task', key: 'b', app: 'Chrome', place: '', activity: '' })
+  t.markApp('Chrome', 'on_task')
+  assert.deepEqual(t.segments().map((s) => s.state), ['locked_in', 'drifting'])
+})
+test('a glance under 15 seconds is not an episode', () => {
+  const g = (a: number, b: number) => ({ state: 'drifting' as const, start: a * 1000, end: b * 1000, app: '', activity: '' })
+  assert.equal(episodes([g(0, 9), g(100, 130), g(135, 150)], 'drifting'), 1)
 })
 test('nothing scored gives no focus number', () => assert.equal(focusScore([]).value, null))
 test('word counts', () => {

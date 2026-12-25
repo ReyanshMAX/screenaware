@@ -51,7 +51,7 @@ export function StatsPage({ records, begin }: { records: SessionRecord[]; begin(
   for (const [i, d] of s.days.entries()) { if (!weekly || i % 7 === 0) groups.push({ key: d.day, days: [] }); groups.at(-1)!.days.push(d) }
   const step = Math.ceil(groups.length / 9)
   const cols: Column[] = groups.map((g, i) => {
-    const split = g.days.reduce((a, d) => ({ focused: a.focused + d.focused, stuck: a.stuck + d.stuck, drifting: a.drifting + d.drifting, away: a.away + d.away, other: a.other + d.other }), { focused: 0, stuck: 0, drifting: 0, away: 0, other: 0 })
+    const split = g.days.reduce((a, d) => ({ focused: a.focused + d.focused, stuck: a.stuck + d.stuck, drifting: a.drifting + d.drifting, away: a.away + d.away, other: a.other + d.other, unjudged: a.unjudged + d.unjudged }), { focused: 0, stuck: 0, drifting: 0, away: 0, other: 0, unjudged: 0 })
     return { key: g.key, split, name: weekly ? `Week of ${dayName(g.key, { month: 'long', day: 'numeric' })}` : dayName(g.key), label: (groups.length - 1 - i) % step ? '' : groups.length <= 7 ? dayName(g.key, { weekday: 'short' }) : dayName(g.key, { month: 'short', day: 'numeric' }), strong: g.key === today }
   })
   const hours: Column[] = s.hours.map((split, h) => ({ key: h, split, name: `${hourName(h)} to ${hourName((h + 1) % 24)}`, label: h % 3 ? '' : hourName(h) }))

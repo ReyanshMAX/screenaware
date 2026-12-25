@@ -17,7 +17,7 @@ export const T = {
   switchSettle: 3000, lookEvery: 10000, minBetween: 45000, cacheFor: 300000,
   /** Share of the 128x80 signature that must move. A caret or a clock stays well below it. */
   moved: 0.0015,
-  staleForStuck: 20000, maxSide: 1280,
+  staleForStuck: 20000, maxSide: 1280, maxWaiting: 4,
   ignoredBeforeQuiet: 3, quiet: 600000, snooze: 300000
 }
 
@@ -58,7 +58,8 @@ export class Session extends EventEmitter {
   private judged = new Map<string, { t: number; sig: Uint8Array }>()
   private overrides = new Set<string>()
   private running: Frame | null = null
-  private waiting: Frame | null = null
+  /** At most one frame per window, so a short visit still gets judged after the user moves on. */
+  private waiting = new Map<string, Frame>()
   private offSince = 0
   private state: State = 'unscored'
   private alert: Alert | null = null
@@ -97,7 +98,7 @@ export class Session extends EventEmitter {
     this.saveSignals(Date.now())
     stopInput()
     this.priv.stop()
-    this.waiting = null
+    this.waiting.clear()
     this.preview = null
     this.store.saveSegments(this.id, this.timeline.segments())
     this.store.endSession(this.id, Date.now())
@@ -107,15 +108,15 @@ export class Session extends EventEmitter {
 
   toggleBreak(on = this.paused === null): void {
     this.paused = on ? 'break' : null
-    this.waiting = null
     this.store.event(this.id, Date.now(), on ? 'break_start' : 'break_end')
-    if (!on) this.movedAt = Date.now()
+    if (!on) { this.movedAt = Date.now(); this.next() }
     this.push()
   }
 
   mark(app: string, v: 'on_task' | 'off_task' | null): void {
     if (v) this.contract.marks[app] = v
     else delete this.contract.marks[app]
+    if (v) this.timeline.markApp(app, v)
     this.store.event(this.id, Date.now(), 'mark', { app, v })
   }
 
@@ -139,6 +140,7 @@ export class Session extends EventEmitter {
     if (a === 'part_of_task' && this.work) {
       const { key, app, title } = this.work
       this.overrides.add(key)
+      this.timeline.correct(key)
       this.verdict = { vision: 'on_task', mode: this.verdict?.mode ?? 'consuming', activity: this.verdict?.activity ?? '', key, t: now }
       this.offSince = 0
       this.store.event(this.id, now, 'part_of_task', { app, title })
@@ -198,7 +200,6 @@ export class Session extends EventEmitter {
       this.movedAt = now
       const c = this.cache.get(key)
       if (c && now - c.t < T.cacheFor) this.setVerdict({ ...c, t: now }, now)
-      if (kind !== 'normal') this.waiting = null
       if (kind === 'private') this.store.observe(this.id, { t: now, app: 'Private', title: '', latencyMs: 0, result: null, note: 'private, not captured' })
     }
     this.kind = kind
@@ -254,7 +255,12 @@ export class Session extends EventEmitter {
       return
     }
     if (this.approval === 'waiting_for_user' || !this.provider) return
-    if (this.running) { this.waiting = f; return }
+    if (this.running) {
+      this.waiting.delete(f.key)
+      this.waiting.set(f.key, f)
+      if (this.waiting.size > T.maxWaiting) this.waiting.delete(this.waiting.keys().next().value!)
+      return
+    }
     void this.classify(f)
   }
 
@@ -279,9 +285,15 @@ export class Session extends EventEmitter {
       this.apply(f, obs.result)
       this.emit('observation', obs)
     }
-    const next = this.waiting
-    this.waiting = null
-    if (next && !this.paused) void this.classify(next)
+    this.next()
+  }
+
+  /** The window in front first, then the most recent of the others. Nothing is judged during a break. */
+  private next(): void {
+    const f = this.waiting.get(this.key) ?? [...this.waiting.values()].at(-1)
+    if (!f || this.running || this.paused || !this.provider) return
+    this.waiting.delete(f.key)
+    void this.classify(f)
   }
 
   private apply(f: Frame, r: Classification | null): void {

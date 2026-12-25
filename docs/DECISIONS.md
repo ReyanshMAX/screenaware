@@ -44,6 +44,8 @@
 | 38 | On task and facing the screen, Stuck outranks Drifting | Claude | The spec's order showed a student sitting still on their own essay as Drifting, against decision 10 |
 | 39 | Receipt notes come from fixed rules, not the model | Claude | The 4b model wrote "Plan 15 min, but aim for 11 min next time", or was rejected for inventing numbers |
 | 40 | The product is called screenaware, all lowercase | User | Replaces the name in 19. The app ID keeps the old name so upgrades replace the old app, and old data is moved over |
+| 41 | Time is relabeled once its app or page is judged, and off-task time shows as Drifting at once | User | "Not judged" cluttered the timeline. Alerts still wait for the score. Glances under 15s show as drifting time but are not counted as episodes |
+| 42 | Bookshelf design in the user's five blues and greys plus orange; the word receipt is gone | User | Replaces the receipt. History and trends, cut in 23, are back as Library and Stats |
 
 ## Corrections to the original brief
 - `uiohook-napi` is not the only native dependency. `get-windows` 10.0.0 also uses a native addon on Windows and downloads or compiles it at install (checked in the npm package, Dec 24). `uiohook-napi` 1.5.5 ships a Windows x64 binary.

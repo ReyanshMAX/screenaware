@@ -6,33 +6,34 @@ interface Sec { t: number; state: State; vision: Vision; key: string; app: strin
 export class Timeline {
   secs: Sec[] = []
 
-  add(s: Sec): void {
-    this.secs.push(s)
-    // The run-up to a drift was the same off-task spell, so it belongs to the episode.
-    if (s.state === 'drifting') this.back((x) => x.state === 'unscored' && x.vision === 'off_task', (x) => { x.state = 'drifting' })
-  }
+  add(s: Sec): void { this.secs.push(s) }
 
   /**
-   * A frame takes a while to classify. Labels the unjudged seconds on that same window since
-   * `since` and returns how many there were.
+   * Fills in every second spent on this window before anyone could judge it, however long ago.
+   * Returns how many of them fall after `since`, the wait for this answer.
    */
   verdict(key: string, vision: Vision, activity: string, since: number): number {
-    let n = 0
-    for (let i = this.secs.length - 1; i >= 0 && this.secs[i]!.t >= since; i--) {
-      const x = this.secs[i]!
-      if (x.key !== key || x.vision !== 'none') continue
-      x.vision = vision
-      x.activity = activity
-      if (vision === 'on_task' && x.state === 'unscored') x.state = 'locked_in'
-      n++
-    }
-    return n
+    return this.fill((x) => x.key === key && (x.vision === 'none' || x.vision === 'unclear'), vision, activity, since)
   }
 
-  private back(match: (s: Sec) => boolean, apply: (s: Sec) => void): void {
-    let i = this.secs.length - 1
-    while (i >= 0 && !match(this.secs[i]!)) { if (this.secs.length - i > 2) return; i-- }
-    for (; i >= 0 && match(this.secs[i]!); i--) apply(this.secs[i]!)
+  /** The same for a whole app, when the user marks it. */
+  markApp(app: string, vision: Vision): void { this.fill((x) => x.app === app && (x.vision === 'none' || x.vision === 'unclear'), vision, '', 0) }
+
+  /** The user says this window was part of the task all along, so its drifting becomes focus. */
+  correct(key: string): void {
+    for (const x of this.secs) if (x.key === key && (x.state === 'drifting' || x.state === 'unscored')) { x.vision = 'on_task'; x.state = 'locked_in' }
+  }
+
+  private fill(match: (s: Sec) => boolean, vision: Vision, activity: string, since: number): number {
+    let n = 0
+    for (const x of this.secs) {
+      if (!match(x)) continue
+      if (x.t >= since && x.vision === 'none') n++
+      x.vision = vision
+      x.activity ||= activity
+      if (x.state === 'unscored') x.state = vision === 'on_task' ? 'locked_in' : vision === 'off_task' ? 'drifting' : 'unscored'
+    }
+    return n
   }
 
   segments(): Segment[] {
@@ -59,10 +60,17 @@ export function focusScore(segments: Segment[]): FocusScore {
   }
 }
 
-/** Runs of a state, ignoring interruptions shorter than 15 seconds. */
+/** Runs of a state. Interruptions under 15 seconds don't split a run, and runs under 15 seconds are glances, not episodes. */
 export function episodes(segments: Segment[], state: State): number {
-  let n = 0, lastEnd = -Infinity
-  for (const s of segments) if (s.state === state) { if (s.start - lastEnd > 15000) n++; lastEnd = s.end }
+  let n = 0, lastEnd = -Infinity, length = 0
+  for (const s of segments) {
+    if (s.state !== state) continue
+    if (s.start - lastEnd > 15000) length = 0
+    const before = length
+    length += s.end - s.start
+    if (before < 15000 && length >= 15000) n++
+    lastEnd = s.end
+  }
   return n
 }
 

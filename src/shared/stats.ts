@@ -1,8 +1,9 @@
 import type { Segment, SessionRecord, State } from './types.ts'
 
-export interface Split { focused: number; stuck: number; drifting: number; away: number; other: number }
-const none = (): Split => ({ focused: 0, stuck: 0, drifting: 0, away: 0, other: 0 })
-const KEY: Record<State, keyof Split> = { locked_in: 'focused', stuck: 'stuck', drifting: 'drifting', away: 'away', break: 'other', private: 'other', unscored: 'other' }
+/** `other` is breaks and private windows. `unjudged` is time nothing could be said about. */
+export interface Split { focused: number; stuck: number; drifting: number; away: number; other: number; unjudged: number }
+const none = (): Split => ({ focused: 0, stuck: 0, drifting: 0, away: 0, other: 0, unjudged: 0 })
+const KEY: Record<State, keyof Split> = { locked_in: 'focused', stuck: 'stuck', drifting: 'drifting', away: 'away', break: 'other', private: 'other', unscored: 'unjudged' }
 
 /** Minutes the person was working, stuck included. Matches the Focus score. */
 export const working = (s: Split): number => s.focused + s.stuck

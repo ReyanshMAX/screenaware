@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom'
 import { splitOf, working, type Place, type Split } from '../shared/stats'
 import type { Segment, State } from '../shared/types'
 
-export const STATE_NAME: Record<State, string> = { locked_in: 'Locked in', drifting: 'Drifting', stuck: 'Stuck', away: 'Away', break: 'Break', private: 'Private', unscored: 'Not judged' }
+export const STATE_NAME: Record<State, string> = { locked_in: 'Locked in', drifting: 'Drifting', stuck: 'Stuck', away: 'Away', break: 'Break', private: 'Private', unscored: 'Checking' }
+/** What to call the current state. Time that can't be judged yet is never shown as a verdict of its own. */
+export const liveName = (s: { state: State; app: string; mode: string }): string => (s.state !== 'unscored' ? STATE_NAME[s.state] : !s.app ? 'Waiting for your work' : s.mode === 'off' ? 'New app' : 'Checking')
 export const hm = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 /** 0.5 becomes "30s", 95 becomes "1h 35m". */
 export const dur = (min: number): string => {
@@ -38,7 +40,7 @@ export function Trace({ segments, from, to, height, explore = false, children, l
   } : null)
   const move = (e: MouseEvent<HTMLElement>) => {
     const box = e.currentTarget.getBoundingClientRect(), t = from + ((e.clientX - box.left) / box.width) * (to - from)
-    show(segments.find((s) => t >= s.start && t < s.end), box)
+    show(segments.find((s) => t >= s.start && t < s.end && s.state !== 'unscored'), box)
   }
   const key = (e: KeyboardEvent<HTMLElement>) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
@@ -49,7 +51,7 @@ export function Trace({ segments, from, to, height, explore = false, children, l
   }
   const on = explore ? { tabIndex: 0, onMouseMove: move, onMouseLeave: () => setTip(null), onKeyDown: key, onBlur: () => setTip(null) } : {}
   return <div className="trace" style={{ height }} role={children ? 'group' : 'img'} aria-label={label ?? describe(splitOf(segments))} {...on}>
-    <div className="clip">{merge(segments).map((s) => <i key={s.start} className={`t-${s.state}`} style={{ left: `${pct(s.start)}%`, width: `${pct(s.end) - pct(s.start)}%` }} />)}</div>
+    <div className="clip">{merge(segments).filter((s) => s.state !== 'unscored').map((s) => <i key={s.start} className={`t-${s.state}`} style={{ left: `${pct(s.start)}%`, width: `${pct(s.end) - pct(s.start)}%` }} />)}</div>
     {tip && <div className="cross" style={{ left: `${pct(tip.at)}%` }} />}
     {children}
     <Tooltip tip={tip} />
@@ -63,7 +65,7 @@ export function Ticks({ from, to, at, format }: { from: number; to: number; at: 
 }
 
 export function Key({ split, values = true }: { split?: Split; values?: boolean }) {
-  const rows = [['locked_in', 'Locked in', split?.focused], ['stuck', 'Stuck', split?.stuck], ['drifting', 'Drifting', split?.drifting], ['away', 'Away', split?.away], ['other', 'Not scored', split?.other]] as const
+  const rows = [['locked_in', 'Locked in', split?.focused], ['stuck', 'Stuck', split?.stuck], ['drifting', 'Drifting', split?.drifting], ['away', 'Away', split?.away], ['other', 'Break or private', split?.other]] as const
   return <div className="key">{rows.filter(([k, , v]) => (split ? (v ?? 0) > 0 : k !== 'away' && k !== 'other')).map(([k, n, v]) => <span key={k}><i className={`c-${k}`} />{n}{values && v !== undefined ? <> <b>{dur(v)}</b></> : null}</span>)}</div>
 }
 

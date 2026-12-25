@@ -22,7 +22,7 @@ Every second, check the active window (app, title, bounds) and idle time. Then:
 
 Frames stay in memory and are never written to disk.
 
-The app looks every 10s but only asks the model on a new window (after 3s, so alt-tabbing doesn't flood it) or when the same window has visibly changed and 45s have passed. Only one classification runs at a time, and a newer frame replaces a waiting one. A frame takes about 31s on the iGPU, so: a verdict is reused for 5 minutes if the user returns to the same window, and when an off-task verdict arrives, the time spent waiting for it (up to 60s) is credited to the off-track score. The credit can't fire an alert by itself, and is skipped if the user has already left that window.
+The app looks every 10s but only asks the model on a new window (after 3s, so alt-tabbing doesn't flood it) or when the same window has visibly changed and 45s have passed. Only one classification runs at a time. Up to four frames wait, one per window: a newer frame of the same window replaces the older one, and the window in front goes first. They wait in memory only. A frame takes about 31s on the iGPU, so: a verdict is reused for 5 minutes if the user returns to the same window, and when an off-task verdict arrives, the time spent waiting for it (up to 60s) is credited to the off-track score. The credit can't fire an alert by itself, and is skipped if the user has already left that window.
 
 The HUD uses `setContentProtection(true)` so it doesn't appear in captures. That may also hide it from recording software, so add a dev switch for filming the demo.
 

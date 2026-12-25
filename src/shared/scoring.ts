@@ -88,7 +88,7 @@ export class ScoreEngine {
     if (s.vision === 'on_task' && !s.headAway && (stuck || (s.noProgress && this.offTrack.value >= FIRE / 2))) return 'stuck'
     if (this.offTrack.value >= FIRE / 2 || (this.offTrack.refractory > 0 && s.vision === 'off_task')) return 'drifting'
     if (stuck) return 'stuck'
-    return s.vision === 'on_task' ? 'locked_in' : 'unscored'
+    return s.vision === 'on_task' ? 'locked_in' : s.vision === 'off_task' ? 'drifting' : 'unscored'
   }
 }
 

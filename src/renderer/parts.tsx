@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { LiveStatus } from '../shared/types'
-import { hm, STATE_NAME } from './charts'
+import { hm, liveName } from './charts'
 
 export const clock = (sec: number) => { const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60; return `${h ? `${h}:` : ''}${h ? String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}` }
 
@@ -20,7 +20,7 @@ export function HudView({ s, on }: { s: LiveStatus; on: HudActions }) {
   const top = Math.max(s.offTrack, s.stuck)
   return <div className="hudbox" style={{ '--c': `var(--${s.state === 'locked_in' || s.state === 'drifting' || s.state === 'stuck' ? s.state : 'away'})` } as CSSProperties}>
     <div className="line">
-      <span className="dot" /><span className="name">{STATE_NAME[s.state]}</span>
+      <span className="dot" /><span className="name">{liveName(s)}</span>
       <span className={`eye${s.capturing ? '' : ' no'}`} role="img" aria-label={s.capturing ? 'Watching the active window' : 'Not capturing'} title={s.capturing ? 'Watching the active window' : 'Not capturing'} />
       <time>{clock(s.elapsedSec)} / {s.plannedMin}m</time>
     </div>
