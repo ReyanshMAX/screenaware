@@ -11,10 +11,10 @@ Updated Dec 24, 7:45pm PT. About 42 hours to the GenHacks deadline (Dec 26, 2pm 
 | 3. Contract, scores, alerts, webcam | On staged screenshots with local AI, drift fired 87s after the switch and stuck after about 4 minutes of no movement. Webcam trial passed, but not yet used in a full session |
 | 4. Receipt and paste check | Done. A false criterion came back unverified |
 | 5. Off mode, BYOK, privacy screen | Off mode ran a full session and starts no Ollama. BYOK tested against a mock provider only |
-| 6. Web replay, HUD, packaging | Installer done. Plain replay page waiting on a new recording; the user will restyle it later |
+| 6. Web replay, HUD, packaging | Installer done. Plain replay page builds locally with a new recording but is **not hosted**: the Vercel connector was refused (403) and the CLI is logged out, so the user has to import the repo. The user will restyle it later |
 | 7. Video and submission | Draft copy in docs/SUBMISSION.md |
 
-**Needs the user:** one real 15-minute session, the video, the submission.
+**Needs the user:** importing the repo on Vercel, one real 15-minute session, the video, the submission.
 
 **Paste check, 4b, final design.** False criteria that wrongly passed: 1 of 7 and 2 of 6 on the cases used while tuning, 0 of 6 on new cases written before the final design ran. True criteria missed: 0 of 16. It takes about 5 to 7s per criterion. The receipt shows every quote because some weak ones will get through.
 
