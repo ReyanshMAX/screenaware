@@ -28,7 +28,14 @@ function findExe(): string | null {
  * Runs our own Ollama process on loopback. Stock Ollama ignores Intel integrated GPUs unless
  * OLLAMA_IGPU_ENABLE is set, and OLLAMA_NO_CLOUD turns off its cloud models at the server.
  */
-export async function ensureOllama(custom: string): Promise<string> {
+export function ensureOllama(custom: string): Promise<string> {
+  // The start screen's check and Start can overlap. Two launches would fight over the port and we would track the loser.
+  starting ??= ensure(custom).finally(() => { starting = null })
+  return starting
+}
+let starting: Promise<string> | null = null
+
+async function ensure(custom: string): Promise<string> {
   if (custom) {
     const url = assertLoopback(custom)
     if (await alive(url)) return url
@@ -37,11 +44,14 @@ export async function ensureOllama(custom: string): Promise<string> {
   if (await alive(MANAGED_URL)) return MANAGED_URL
   const exe = findExe()
   if (!exe) throw new Error('Ollama is not installed. Install it from ollama.com, or turn AI off.')
-  child = spawn(exe, ['serve'], {
+  const mine = spawn(exe, ['serve'], {
     windowsHide: true, stdio: 'ignore',
     env: { ...process.env, OLLAMA_HOST: `127.0.0.1:${PORT}`, OLLAMA_IGPU_ENABLE: '1', OLLAMA_NO_CLOUD: '1' }
   })
-  child.on('error', () => { child = null })
+  child = mine
+  const gone = () => { if (child === mine) child = null }
+  mine.on('error', gone)
+  mine.on('exit', gone)
   for (let i = 0; i < 40; i++) {
     await new Promise((r) => setTimeout(r, 500))
     if (await alive(MANAGED_URL)) return MANAGED_URL
@@ -73,8 +83,6 @@ export async function restartOllama(custom: string): Promise<boolean> {
 export function stopOllama(): boolean {
   if (!child?.pid) return false
   spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true })
-  // With a frozen runner, taskkill ended the runner but left the server above it alive.
-  child.kill('SIGKILL')
   child = null
   return true
 }

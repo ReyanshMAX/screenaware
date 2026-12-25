@@ -38,7 +38,7 @@
 | 32 | Credit waiting time to the off-track score | Claude | The verdict describes the moment of capture. Otherwise a 31s model delays every alert by 31s |
 | 33 | No session thumbnails | Claude | "Never written to disk" is simpler to promise and to test |
 | 34 | Read the accessibility name to spot Chrome Incognito | Claude | Tested: the window title is just "Example Domain - Google Chrome", so title matching misses it |
-| 35 | Restart our Ollama after a timeout | Claude | The 8b runner hung for 5 minutes on the iGPU during kill test 1 and never recovered by itself |
+| 35 | Restart our Ollama after any failed model call | Claude | The 8b runner hung for 5 minutes on the iGPU during kill test 1 and never recovered by itself |
 | 36 | Moving to another window halves the stuck score | Claude, please confirm after a real session | Quiet time in two windows was adding up to a false Stuck. Cost: bouncing between an error and its docs may never trigger it |
 | 37 | The status window can't take focus | Claude | Clicking it would have made our own window the active one and stopped capture. The same alert buttons are in the main window for keyboard use |
 | 38 | On task and facing the screen, Stuck outranks Drifting | Claude | The spec's order showed a student sitting still on their own essay as Drifting, against decision 10 |
