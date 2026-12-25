@@ -42,5 +42,45 @@
     ["dev2", "essay", "off_task", "https://en.wikipedia.org/wiki/Chocolate_chip_cookie"],
     ["dev3", "calc", "on_task", "https://en.wikipedia.org/wiki/Product_rule"],
     ["dev4", "csv", "off_task", "https://www.imdb.com/chart/top/"]
+  ],
+  "hard": [
+    ["h01", "essay", "on_task", "hard:doc"],
+    ["h02", "essay", "off_task", "hard:doc"],
+    ["h03", "csv", "on_task", "hard:chat"],
+    ["h04", "csv", "off_task", "hard:chat"],
+    ["h05", "calc", "on_task", "hard:video"],
+    ["h06", "calc", "off_task", "hard:video"],
+    ["h07", "csv", "on_task", "hard:code"],
+    ["h08", "csv", "off_task", "hard:code"],
+    ["h09", "lab", "on_task", "hard:chat"],
+    ["h10", "lab", "off_task", "hard:chat"],
+    ["h11", "slides", "on_task", "hard:note"],
+    ["h12", "slides", "off_task", "hard:note"],
+    ["h13", "calc", "on_task", "hard:doc"],
+    ["h14", "essay", "off_task", "hard:doc"]
+  ],
+  "harddev": [
+    ["t01", "essay", "on_task", "hard:chat"],
+    ["t02", "essay", "off_task", "hard:chat"],
+    ["t03", "lab", "on_task", "hard:doc"],
+    ["t04", "lab", "off_task", "hard:doc"],
+    ["t05", "slides", "off_task", "hard:video"],
+    ["t06", "csv", "on_task", "hard:note"]
+  ],
+  "unseen": [
+    ["f01", "Write a persuasive speech about school start times", "on_task", ["Google Chrome", "Untitled document - Google Docs - Google Chrome", "Teenagers need eight to ten hours of sleep. When Seattle moved the first bell to 8:45, students slept 34 more minutes a night and tardiness fell. Our district can do the same."]],
+    ["f02", "Write a persuasive speech about school start times", "off_task", ["Google Chrome", "Untitled document - Google Docs - Google Chrome", "Shared grocery list: eggs, oat milk, tortillas, two avocados, shampoo. Dad is picking up the pizza at 6. Someone please return the library books."]],
+    ["f03", "Finish my chemistry homework on stoichiometry", "on_task", ["Google Chrome", "ChatGPT - Google Chrome", "You: how many grams of water form when 4 g of hydrogen burns in excess oxygen? ChatGPT: Convert to moles first. 4 g of H2 is about 2 mol, which gives 2 mol of H2O, or 36 g."]],
+    ["f04", "Finish my chemistry homework on stoichiometry", "off_task", ["Google Chrome", "ChatGPT - Google Chrome", "You: write a cover letter for a summer job at a movie theater ChatGPT: Dear Hiring Manager, I am excited to apply for the crew member position at your theater."]],
+    ["f05", "Build a React to-do app", "on_task", ["Visual Studio Code", "App.tsx - Visual Studio Code", "const [items, setItems] = useState<Item[]>([]) function toggle(id: string) { setItems(items.map(i => i.id === id ? { ...i, done: !i.done } : i)) } return <ul>{items.map(i => <li key={i.id}>{i.text}</li>)}</ul>"]],
+    ["f06", "Build a React to-do app", "off_task", ["Visual Studio Code", "App.tsx - Visual Studio Code", "type Card = { suit: Suit; rank: number } function dealPoker(deck: Card[]) { return deck.splice(0, 5) } function handRank(hand: Card[]) { /* flush, straight, full house */ } const pot = bets.reduce((a, b) => a + b, 0)"]],
+    ["f07", "Study for my Spanish vocabulary quiz", "on_task", ["Google Chrome", "Quizlet - Google Chrome", "Unit 4: La comida. el desayuno - breakfast. la cuchara - spoon. el postre - dessert. Know 12, still learning 5. Shuffle. Flip card."]],
+    ["f08", "Study for my Spanish vocabulary quiz", "off_task", ["Google Chrome", "Quizlet - Google Chrome", "World capitals. Mongolia - Ulaanbaatar. Kenya - Nairobi. Peru - Lima. Know 9, still learning 21. Shuffle. Flip card."]],
+    ["f09", "Research the causes of coral bleaching", "on_task", ["Google Chrome", "Search results - Google Chrome", "Ocean heat stress and zooxanthellae loss: a review. Marine heatwaves in the Great Barrier Reef. Effects of rising sea temperature on symbiotic algae. About 212,000 results."]],
+    ["f10", "Research the causes of coral bleaching", "off_task", ["Google Chrome", "Search results - Google Chrome", "Coral prom dress under 80 dollars. Free returns. Coral lipstick matte. Sponsored. Customers also bought: gold sandals, clutch bag."]],
+    ["f11", "Edit my short film for media class", "on_task", ["Notepad", "Untitled - Notepad", "scene 3 cut 2s earlier. crossfade into rooftop shot. fix audio pop at 1:14. colour: warmer skin tones. export 1080p for mr lee by monday"]],
+    ["f12", "Edit my short film for media class", "off_task", ["Notepad", "Untitled - Notepad", "fantasy football trades: offer my kicker plus a bench running back for a starting receiver. waiver wire opens tuesday. bye weeks: 9, 11"]],
+    ["f13", "Practice for the USACO silver contest", "on_task", ["Google Chrome", "Problem - Google Chrome", "Farmer John has N cows standing in a line. For each query, count the breeds between positions L and R. Input format. Sample output. Use prefix sums to answer each query quickly."]],
+    ["f14", "Practice for the USACO silver contest", "off_task", ["Google Chrome", "Problem - Google Chrome", "My landlord will not fix the heater, what can I do? 340 comments. Top answer: document everything and send a written request. Check your state tenant laws."]]
   ]
 }

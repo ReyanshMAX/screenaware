@@ -6,7 +6,7 @@ import type { AiMode, LiveStatus, SessionRecord, Summary } from '../shared/types
 import { splitOf } from '../shared/stats'
 import { dur, hm, Key, liveName, Ticks, Trace } from './charts'
 import { Home, LibraryPage, StatsPage } from './home'
-import { AlertButtons, clock } from './parts'
+import { AlertButtons, clock, StepList } from './parts'
 import { Spine, toneOf, when } from './shelf'
 import { SummaryView } from './summary'
 import './fonts'
@@ -114,11 +114,12 @@ function Live({ s }: { s: LiveStatus }) {
     <div className="stack" style={{ gap: 32 }}>
       <div className="row" style={{ alignItems: 'flex-start' }}><h1 style={{ flex: 1, minWidth: 240 }}>{s.task}</h1><button className="btn" onClick={() => void wr.toggleBreak()}>{s.paused ? 'Resume' : 'Take a break'}</button><button className="btn go" onClick={() => void wr.requestEnd()}>End session</button></div>
       {s.alert && <section className={`alarm ${s.alert.kind}`} role="alert"><h2>{s.alert.text}</h2><AlertButtons cls="btn" kind={s.alert.kind} act={(a) => void wr.act(a)} /></section>}
-      <div className="figs"><div className="fig"><div className="big num">{clock(s.elapsedSec)}</div><span>of {dur(s.plannedMin)} planned</span></div><div style={{ minWidth: 260 }}><div className="state"><i className={`c-${tone}`} />{liveName(s)}</div><p className="hint">{doing}</p></div>{lost > 0 && <div className="fig"><strong>{dur(lost)}</strong><span>drifting so far</span></div>}</div>
+      <div className="figs"><div className="fig"><div className="big num">{clock(s.elapsedSec)}</div><span>of {dur(s.plannedMin)} planned</span></div><div style={{ minWidth: 260 }}><div className="state"><i className={`c-${tone}`} />{liveName(s)}</div><p className="hint">{doing}</p></div>{s.workingOn && <div style={{ minWidth: 220, maxWidth: 340 }}><div className="state" style={{ fontSize: 17 }}>{s.workingOn}</div><p className="hint">what you're working on</p></div>}{lost > 0 && <div className="fig"><strong>{dur(lost)}</strong><span>drifting so far</span></div>}</div>
       <section><Trace segments={s.segments} from={s.startedAt} to={to} height={54} explore><div className="now" style={{ left: `${((now - s.startedAt) / (to - s.startedAt)) * 100}%` }} /></Trace>
         <Ticks from={s.startedAt} to={to} at={Array.from({ length: Math.floor(len / step) + 1 }, (_, i) => s.startedAt + i * step * 60000)} format={(t) => dur((t - s.startedAt) / 60000)} /><div style={{ marginTop: 10 }}><Key split={splitOf(s.segments)} /></div></section>
       {(s.aiError || s.titlesOnly || s.webcam === 'failed') && <p className="err">{s.aiError ?? (s.titlesOnly ? "Can't detect Incognito windows. Pause before opening one." : 'Webcam unavailable. Carrying on without it.')}</p>}
       <div className="thirds">
+        {s.mode === 'local' && <section><h2>Progress so far</h2>{s.steps.length ? <StepList steps={s.steps} live /> : <p className="hint">Updates about once a minute while you work on your task.</p>}</section>}
         <section className="stack" style={{ gap: 14 }}><h2 style={{ margin: 0 }}>Alert levels</h2>
           {([['Drifting', s.offTrack, 'drifting'], ['Stuck', s.stuck, 'stuck']] as const).map(([n, v, c]) => <div className="meter" key={n}><div className="row"><span>{n}</span><span className="push num hint">{Math.round(v)} of 100</span></div><div className="t"><i className={`c-${c}`} style={{ width: `${Math.min(100, v)}%` }} /></div></div>)}
           <p className="hint">You get an alert at 100. Pause any time with Ctrl+Alt+P.</p></section>
@@ -167,14 +168,14 @@ function SettingsPage({ any }: { any: boolean }) {
   if (!s) return null
   const save = async () => { try { let n = await wr.saveSettings({ ...s, excluded: s.excluded.map((x) => x.trim()).filter(Boolean) }); if (key.trim()) n = await wr.setKey(key); set(n); setKey(''); setMsg('Saved.') } catch (e) { setMsg(why(e)) } }
   const edit = (p: Partial<SettingsView>) => { set({ ...s, ...p }); setMsg('') }
-  const field = (name: string, k: 'model' | 'ollamaUrl' | 'byokUrl' | 'byokModel', hint = '', ph = '') => <label className="field"><span>{name}</span><input className="input" value={s[k]} placeholder={ph} onChange={(e) => edit({ [k]: e.target.value })} />{hint && <span className="hint">{hint}</span>}</label>
+  const field = (name: string, k: 'model' | 'trackModel' | 'ollamaUrl' | 'byokUrl' | 'byokModel', hint = '', ph = '') => <label className="field"><span>{name}</span><input className="input" value={s[k]} placeholder={ph} onChange={(e) => edit({ [k]: e.target.value })} />{hint && <span className="hint">{hint}</span>}</label>
   return <div className="stack" style={{ gap: 38 }}><h1>Settings</h1>
     <section className="tight"><h2>What it looks at</h2>
-      <p>Only the window in front, and only during a session you start. The image is judged and dropped; it is never written to disk. Keys, clicks and scrolls are counted, and which keys you press is never read. Webcam video never leaves the app.</p>
-      <p>Kept on this machine, unencrypted, until you delete it: app names and window titles, short activity labels that may quote your screen, the counts, and your summaries.</p></section>
+      <p>Only the window in front, and only during a session you start. The image and the text read from it are judged and dropped; neither is written to disk. Keys, clicks and scrolls are counted, and which keys you press is never read. Webcam video never leaves the app.</p>
+      <p>Kept on this machine, unencrypted, until you delete it: app names and window titles, short notes on what you were doing that may quote your screen, the counts, and your summaries.</p></section>
     <section><label className="field"><h2>Never look at these</h2><span className="hint">One per line. If the app name or window title contains it, nothing is captured. A site with an unhelpful title can still slip through.</span>
       <textarea className="input" rows={7} value={s.excluded.join('\n')} onChange={(e) => edit({ excluded: e.target.value.split('\n') })} /></label></section>
-    <section className="stack" style={{ gap: 14 }}><h2>Local AI</h2>{field('Ollama model', 'model')}{field('Ollama address', 'ollamaUrl', 'Must be on this machine. Cloud models are refused.', 'Leave empty to let the app run its own')}</section>
+    <section className="stack" style={{ gap: 14 }}><h2>Local AI</h2>{field('Ollama model', 'model')}{field('Model for progress notes', 'trackModel', 'qwen3-vl:8b-instruct describes your work a little better but needs about 8 GB more free memory.', 'Leave empty to use the same model')}{field('Ollama address', 'ollamaUrl', 'Must be on this machine. Cloud models are refused.', 'Leave empty to let the app run its own')}</section>
     <section className="stack" style={{ gap: 14 }}><h2>Your own key</h2>{field('Provider address (OpenAI-compatible)', 'byokUrl')}{field('Model', 'byokModel')}
       <label className="field"><span>API key</span><input className="input" type="password" autoComplete="off" value={key} placeholder={s.hasKey ? 'Saved. Type a new one to replace it.' : ''} onChange={(e) => setKey(e.target.value)} /><span className="hint">Encrypted with Windows. Other programs running as you may still be able to decrypt it.</span></label></section>
     <section><label className="check"><input type="checkbox" checked={s.hudInRecordings} onChange={(e) => edit({ hudInRecordings: e.target.checked })} />Show the status window in screen recordings, for filming</label></section>

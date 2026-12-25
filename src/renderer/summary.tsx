@@ -1,6 +1,7 @@
 import type { CriterionStatus, Summary } from '../shared/types'
 import { splitOf } from '../shared/stats'
 import { dur, hm, Key, Ticks, Trace } from './charts'
+import { StepList } from './parts'
 
 const MODE = { local: 'Judged by local AI. Nothing left this machine.', byok: 'Judged by AI through your own key.', off: 'AI was off. You marked the apps.' }
 export function placesOf(s: Summary) {
@@ -28,6 +29,7 @@ export function SummaryView({ s }: { s: Summary }) {
       <div className="fig"><strong>{dur(f.driftingMin)}</strong><span>drifting, {s.driftEpisodes} {s.driftEpisodes === 1 ? 'time' : 'times'}</span></div>
       <div className="fig"><strong>{!s.criteria.length ? 'None' : o.value === null ? (o.label === 'self-reported' ? 'Self-reported' : 'Unverified') : `${o.points} of ${o.of}`}</strong><span>{!s.criteria.length ? 'goals set' : o.value === null ? 'goals' : 'goals met'}</span></div></div>
     <section><Trace segments={s.segments} from={s.start} to={s.end} height={54} explore /><Ticks from={s.start} to={s.end} at={ticks} format={(t) => dur((t - s.start) / 60000)} /><div style={{ marginTop: 10 }}><Key split={split} /></div></section>
+    {!!s.steps?.length && <section><h2>What you worked on</h2><StepList steps={s.steps} /><p className="hint" style={{ marginTop: 6 }}>Written by local AI from text on your screen. The word counts are measured. Only what you paste is checked against your goals.</p></section>}
     <div className="thirds">
       <section><h2>Where the time went</h2>{places.length ? <ul className="lines">{places.map((p) => <li key={p.place}><span className="name">{p.place}</span><span className={p.working ? '' : 'lostt'}>{p.working ? dur(p.working) : `${dur(p.drifting)} drifting`}</span>{p.working > 0 && p.drifting > 0 && <small>and {dur(p.drifting)} drifting</small>}</li>)}</ul> : <p className="hint">No app could be judged in this session.</p>}</section>
       <section><h2>Goals</h2>{s.criteria.length ? <ul className="lines">{s.criteria.map((c, i) => <li key={i}><span>{c.criterion}</span><span>{c.how === 'self-reported' ? (c.status === 'met' ? 'Ticked by you' : 'Not ticked') : STATUS[c.status]}</span>{c.quote && <q>{c.quote}</q>}{c.note && <small>{c.note}</small>}</li>)}</ul> : <p className="hint">No goals were set.</p>}

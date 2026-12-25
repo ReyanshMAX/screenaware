@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite'
-import type { AiMode, Alert, Contract, Observation, Segment, SessionRecord, Summary } from '../shared/types'
+import type { AiMode, Alert, Contract, Observation, Segment, SessionRecord, Step, Summary } from '../shared/types'
 
 export class Store {
   private db: DatabaseSync
@@ -59,6 +59,9 @@ export class Store {
       const s = this.session(Number(id))!, segments = this.segments(Number(id)), out = this.summary(Number(id))?.output
       return { id: Number(id), task: s.task, mode: s.mode, plannedMin: s.plannedMin, start: s.start, end: s.end ?? segments.at(-1)?.end ?? s.start, segments, output: out && out.value !== null ? { points: out.points, of: out.of } : null }
     })
+  }
+  steps(id: number): Step[] {
+    return this.db.prepare("select t, data from events where session_id=? and kind='step' order by t").all(id).map((r) => ({ t: Number(r['t']), ...(JSON.parse(String(r['data'])) as Omit<Step, 't'>) }))
   }
   onTaskActivities(id: number): string[] {
     const rows = this.db.prepare("select result from observations where session_id=? and result is not null order by t").all(id) as { result: string }[]

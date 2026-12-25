@@ -1,6 +1,9 @@
 import type { FocusScore, Segment, State, Vision } from './types.ts'
 
-interface Sec { t: number; state: State; vision: Vision; key: string; app: string; place: string; activity: string }
+interface Sec { t: number; state: State; vision: Vision; key: string; app: string; place: string; activity: string; /** Carried over from the last look at this window until this content is judged. */ guess?: boolean }
+
+/** Separates a window from the content seen in it, so one tab can hold both work and a detour. */
+export const PAGE = '\u0001'
 
 /** One entry per scored second, so late verdicts can label the seconds they describe. */
 export class Timeline {
@@ -13,25 +16,32 @@ export class Timeline {
    * Returns how many of them fall after `since`, the wait for this answer.
    */
   verdict(key: string, vision: Vision, activity: string, since: number): number {
-    return this.fill((x) => x.key === key && (x.vision === 'none' || x.vision === 'unclear'), vision, activity, since)
+    return this.fill((x) => x.key === key && (x.vision === 'none' || x.vision === 'unclear' || !!x.guess), vision, activity, since)
   }
 
   /** The same for a whole app, when the user marks it. */
   markApp(app: string, vision: Vision): void { this.fill((x) => x.app === app && (x.vision === 'none' || x.vision === 'unclear'), vision, '', 0) }
 
+  /** The content of a window is known a moment after it comes to the front. */
+  rename(from: string, to: string): void { for (const x of this.secs) if (x.key === from) x.key = to }
+
   /** The user says this window was part of the task all along, so its drifting becomes focus. */
   correct(key: string): void {
-    for (const x of this.secs) if (x.key === key && (x.state === 'drifting' || x.state === 'unscored')) { x.vision = 'on_task'; x.state = 'locked_in' }
+    for (const x of this.secs) if ((x.key === key || x.key.startsWith(key + PAGE)) && (x.state === 'drifting' || x.state === 'unscored')) { x.vision = 'on_task'; x.state = 'locked_in' }
   }
 
   private fill(match: (s: Sec) => boolean, vision: Vision, activity: string, since: number): number {
     let n = 0
     for (const x of this.secs) {
       if (!match(x)) continue
-      if (x.t >= since && x.vision === 'none') n++
+      // Seconds already guessed as off task were counted when they happened.
+      if (x.t >= since && (x.vision === 'none' || (x.guess && x.vision !== 'off_task'))) n++
+      const wrong = x.guess && x.vision !== vision && (x.state === 'locked_in' || x.state === 'stuck' || x.state === 'drifting')
+      if (x.guess) x.activity = activity
+      delete x.guess
       x.vision = vision
       x.activity ||= activity
-      if (x.state === 'unscored') x.state = vision === 'on_task' ? 'locked_in' : vision === 'off_task' ? 'drifting' : 'unscored'
+      if (x.state === 'unscored' || wrong) x.state = vision === 'on_task' ? 'locked_in' : vision === 'off_task' ? 'drifting' : 'unscored'
     }
     return n
   }

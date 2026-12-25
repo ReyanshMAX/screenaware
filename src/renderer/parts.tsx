@@ -1,8 +1,16 @@
 import type { CSSProperties } from 'react'
-import type { LiveStatus } from '../shared/types'
+import type { LiveStatus, Step } from '../shared/types'
 import { hm, liveName } from './charts'
 
 export const clock = (sec: number) => { const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60; return `${h ? `${h}:` : ''}${h ? String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}` }
+
+/** What got done, newest first when live. Word counts are measured from the screen, so they are rounded. */
+export function StepList({ steps, live = false }: { steps: Step[]; live?: boolean }) {
+  const n = (w: number) => (w < 20 ? 'a few' : `about ${Math.round(w / 10) * 10}`)
+  const list = live ? steps.slice(-5).reverse() : steps
+  return <ul className="lines steps">{list.map((s) => <li key={s.t}><span>{s.text || (s.wrote ? `Wrote in ${s.place}` : `Read ${s.place}`)}</span><span className="num">{hm(s.t)}</span>
+    <small>{s.wrote ? `${n(s.wrote)} new words typed` : `${n(s.read)} new words read`}, {s.place}</small></li>)}</ul>
+}
 
 export interface HudActions { act(a: 'back' | 'break' | 'switch' | 'snooze' | 'part_of_task'): void; toggleBreak(): void; end(): void; mark(app: string, v: 'on_task' | 'off_task'): void }
 

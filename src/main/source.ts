@@ -1,17 +1,20 @@
 import { app, nativeImage, powerMonitor, type NativeImage } from 'electron'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { keyTotal } from './input'
 import { captureWindow, getActiveWindow, type ActiveWin } from './capture'
 
 export interface WindowSource {
   active(): Promise<ActiveWin | null>
   capture(w: ActiveWin): Promise<NativeImage | null>
   idle(): number
+  /** Running count of key presses. */
+  keys(): number
 }
 
-export const realSource: WindowSource = { active: getActiveWindow, capture: captureWindow, idle: () => powerMonitor.getSystemIdleTime() }
+export const realSource: WindowSource = { active: getActiveWindow, capture: captureWindow, idle: () => powerMonitor.getSystemIdleTime(), keys: keyTotal }
 
-interface Step { sec: number; app: string; title: string; image: string; idle?: number }
+interface Step { sec: number; app: string; title: string; image: string; idle?: number; /** Pretend key presses per second. */ keys?: number }
 
 /** Dev only: plays staged windows from a script, so the loop can be tested without watching anyone's screen. */
 export function simSource(file: string): WindowSource {
@@ -26,6 +29,7 @@ export function simSource(file: string): WindowSource {
   return {
     active: async () => { const { s, i } = now(); return { id: i + 1, app: s.app, title: s.title, processId: -1, path: '', bounds: { x: 0, y: 0, width: 1, height: 1 } } },
     capture: async () => nativeImage.createFromPath(join(dirname(file), now().s.image)),
+    keys: () => { const { i, at } = now(); return Math.round(steps.slice(0, i).reduce((n, s) => n + s.sec * (s.keys ?? 0), 0) + at * (steps[i]!.keys ?? 0)) },
     idle: () => { const { s, at } = now(); return s.idle === undefined ? 0 : s.idle + at }
   }
 }

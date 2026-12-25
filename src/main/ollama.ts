@@ -59,7 +59,8 @@ async function ensure(custom: string): Promise<string> {
   const gone = () => { if (child === mine) child = null }
   mine.on('error', gone)
   mine.on('exit', gone)
-  for (let i = 0; i < 40; i++) {
+  // Starting it can be slow on a busy machine. Giving up early means using the stock server, which ignores Intel graphics and holds a second copy of the model.
+  for (let i = 0; i < 90; i++) {
     await new Promise((r) => setTimeout(r, 500))
     wanted()
     if (await alive(MANAGED_URL)) return MANAGED_URL

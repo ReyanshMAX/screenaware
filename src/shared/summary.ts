@@ -1,11 +1,11 @@
 import { countWords, outputScore } from './paste.ts'
 import { episodes, focusScore, switches } from './timeline.ts'
-import type { AiMode, Alert, CriterionResult, Summary, Segment } from './types.ts'
+import type { AiMode, Alert, CriterionResult, Step, Summary, Segment } from './types.ts'
 
 export interface SummaryInput {
   sessionId: number; task: string; mode: AiMode; start: number; end: number; plannedMin: number
   criteria: CriterionResult[]; startText?: string; pasted: string | null; uncheckedChars: number
-  observed: string[]; alerts: Alert[]; segments: Segment[]; input: Summary['input']
+  observed: string[]; alerts: Alert[]; segments: Segment[]; steps?: Step[]; input: Summary['input']
 }
 
 const mins = (m: number) => (m < 1 ? `${Math.round(m * 60)}s` : `${Math.round(m)} min`)
@@ -17,7 +17,7 @@ export function buildSummary(i: SummaryInput): Summary {
     sessionId: i.sessionId, task: i.task, mode: i.mode, start: i.start, end: i.end, plannedMin: i.plannedMin,
     claimedMin: (i.end - i.start) / 60000, focus, output: outputScore(i.criteria, i.pasted !== null), criteria: i.criteria,
     words: i.pasted !== null ? { total, added: i.startText ? total - countWords(i.startText) : null } : null,
-    uncheckedChars: i.uncheckedChars, observed: i.observed,
+    uncheckedChars: i.uncheckedChars, observed: i.observed, ...(i.steps?.length ? { steps: i.steps } : {}),
     driftEpisodes: episodes(i.segments, 'drifting'), stuckEpisodes: episodes(i.segments, 'stuck'), switches: switches(i.segments),
     alerts: i.alerts, segments: i.segments, input: i.input, notes: [], change: ''
   }

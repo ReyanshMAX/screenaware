@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage,
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { assertLocalModel, ensureOllama, restartOllama, stopOllama } from './ollama'
+import { overlay } from './capture'
 import { ollamaTransport, openAiTransport, Provider } from './provider'
 import { ORIGIN, pageUrl } from './protocol'
 import { Session } from './session'
@@ -34,7 +35,7 @@ let ended: Session | null = null
 let quitting = false
 
 const dataFile = (n: string) => join(app.getPath('userData'), n)
-const DEFAULTS: Settings = { excluded: DEFAULT_EXCLUDED, model: 'qwen3-vl:4b-instruct', ollamaUrl: '', byokUrl: 'https://api.openai.com/v1', byokModel: '', hudInRecordings: false }
+const DEFAULTS: Settings = { excluded: DEFAULT_EXCLUDED, model: 'qwen3-vl:4b-instruct', trackModel: '', ollamaUrl: '', byokUrl: 'https://api.openai.com/v1', byokModel: '', hudInRecordings: false }
 
 function settings(): Settings {
   try { return { ...DEFAULTS, ...JSON.parse(readFileSync(dataFile('settings.json'), 'utf8')) as Partial<Settings> } } catch { return { ...DEFAULTS } }
@@ -55,9 +56,11 @@ async function makeProvider(mode: AiMode): Promise<Provider | null> {
   }
   const url = await ensureOllama(s.ollamaUrl)
   await assertLocalModel(url, s.model)
+  const other = s.trackModel.trim()
+  if (other) await assertLocalModel(url, other)
   return new Provider(ollamaTransport(url, s.model), async () => {
     console.warn(`model call failed, ${(await restartOllama(s.ollamaUrl)) ? 'restarted our Ollama' : 'not our Ollama, so left alone'}`)
-  })
+  }, other ? ollamaTransport(url, other) : null)
 }
 
 function lockDown(): void {
@@ -114,6 +117,7 @@ function showHud(): void {
     hudAt.bottom = b.y + b.height
   })
   hud.on('closed', () => { hud = null })
+  overlay.rect = () => (hud && settings().hudInRecordings ? hud.getBounds() : null)
   void hud.loadURL(pageUrl('hud'))
 }
 
@@ -195,7 +199,7 @@ async function finish(p: { pasted: string | null; selfReported: boolean[] | null
   const r = buildSummary({
     sessionId: s.id, task, mode: s.contract.mode, start: s.startedAt, end: segments.at(-1)?.end ?? Date.now(), plannedMin: s.contract.plannedMin, criteria: results,
     ...(s.contract.startText ? { startText: s.contract.startText } : {}), pasted: text, uncheckedChars: unchecked,
-    observed: [...new Set(store.onTaskActivities(s.id))].slice(0, 6), alerts: s.alerts, segments, input: store.inputTotals(s.id)
+    observed: [...new Set(store.onTaskActivities(s.id))].slice(0, 6), alerts: s.alerts, segments, steps: s.steps, input: store.inputTotals(s.id)
   })
   store.saveSummary(r)
   ended = null
@@ -210,7 +214,7 @@ function unfinished(id: number): Summary | null {
   return buildSummary({
     sessionId: id, task: s.task, mode: s.mode, start: s.start, end: segments.at(-1)?.end ?? s.end ?? s.start, plannedMin: s.plannedMin,
     criteria: s.criteria.map((criterion) => ({ criterion, status: 'unverified', quote: '', how: 'none', note: 'No work was pasted.' })),
-    pasted: null, uncheckedChars: 0, observed: [...new Set(store.onTaskActivities(id))].slice(0, 6), alerts: store.alerts(id), segments, input: store.inputTotals(id)
+    pasted: null, uncheckedChars: 0, observed: [...new Set(store.onTaskActivities(id))].slice(0, 6), alerts: store.alerts(id), segments, steps: store.steps(id), input: store.inputTotals(id)
   })
 }
 
@@ -221,7 +225,8 @@ function handlers(): void {
   })
   h('getStatus', () => live?.status() ?? null)
   h('checkAi', async (mode: AiMode): Promise<AiCheck> => {
-    try { await makeProvider(mode); return { ok: true, message: mode === 'local' ? `Ready: ${settings().model} on this machine` : mode === 'byok' ? `Will use ${settings().byokModel}` : 'AI is off' } } catch (e) { return { ok: false, message: e instanceof Error ? e.message : String(e) } }
+    // Loading the model takes up to 50s from cold, so it starts while the task is being typed.
+    try { const p = await makeProvider(mode); if (mode === 'local') void p?.warm(); return { ok: true, message: mode === 'local' ? `Ready: ${settings().model} on this machine` : mode === 'byok' ? `Will use ${settings().byokModel}` : 'AI is off' } } catch (e) { return { ok: false, message: e instanceof Error ? e.message : String(e) } }
   })
   h('suggestCriteria', async (task: string) => (await makeProvider('local'))!.suggestCriteria(task.slice(0, 300)))
   h('start', start)

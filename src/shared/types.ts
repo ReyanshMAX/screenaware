@@ -38,6 +38,9 @@ export interface Segment {
   place?: string
 }
 
+/** One entry in the log of what got done, about a minute apart. Word counts are measured; the wording is the model's. */
+export interface Step { t: number; text: string; place: string; wrote: number; read: number }
+
 export interface Observation {
   t: number
   app: string
@@ -74,6 +77,9 @@ export interface LiveStatus {
   titlesOnly: boolean
   webcam: 'off' | 'starting' | 'on' | 'failed'
   segments: Segment[]
+  /** The part of the task being worked on, from the slow check. */
+  workingOn: string
+  steps: Step[]
 }
 
 export type CriterionStatus = 'met' | 'partial' | 'unverified'
@@ -111,6 +117,8 @@ export interface Summary {
   words: { total: number; added: number | null } | null
   uncheckedChars: number
   observed: string[]
+  /** Missing in sessions from before 0.4. */
+  steps?: Step[]
   driftEpisodes: number
   stuckEpisodes: number
   switches: number
@@ -131,6 +139,8 @@ export interface SessionRecord {
 export interface Settings {
   excluded: string[]
   model: string
+  /** For the slow check. Empty means the same model. */
+  trackModel: string
   ollamaUrl: string
   byokUrl: string
   byokModel: string
