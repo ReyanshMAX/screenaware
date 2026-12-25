@@ -61,10 +61,20 @@ export async function assertLocalModel(url: string, model: string): Promise<void
   if (info.remote_host || info.remote_model) throw new Error('Ollama cloud models are not allowed in local mode.')
 }
 
+/** Restarts our own server. Does nothing if the server in use is not ours. */
+export async function restartOllama(custom: string): Promise<boolean> {
+  if (!stopOllama()) return false
+  for (let i = 0; i < 20 && (await alive(MANAGED_URL)); i++) await new Promise((r) => setTimeout(r, 250))
+  await ensureOllama(custom)
+  return true
+}
+
 /** Stops only the process this app started, including its model runner. */
 export function stopOllama(): boolean {
   if (!child?.pid) return false
   spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true })
+  // With a frozen runner, taskkill ended the runner but left the server above it alive.
+  child.kill('SIGKILL')
   child = null
   return true
 }

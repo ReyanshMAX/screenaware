@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, Notification, safeStorage, screen, session as esession, Tray } from 'electron'
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { assertLocalModel, ensureOllama, stopOllama } from './ollama'
+import { assertLocalModel, ensureOllama, restartOllama, stopOllama } from './ollama'
 import { ollamaTransport, openAiTransport, Provider } from './provider'
 import { ORIGIN, pageUrl } from './protocol'
 import { Session } from './session'
@@ -46,6 +46,8 @@ function readKey(): string {
 
 async function makeProvider(mode: AiMode): Promise<Provider | null> {
   const s = settings()
+  // The start screen checks local AI first. If the user picks another mode, that server has no reason to run.
+  if (mode !== 'local' && !live) stopOllama()
   if (mode === 'off') return null
   if (mode === 'byok') {
     if (!s.byokModel) throw new Error('Enter a model name in Settings.')
@@ -53,7 +55,9 @@ async function makeProvider(mode: AiMode): Promise<Provider | null> {
   }
   const url = await ensureOllama(s.ollamaUrl)
   await assertLocalModel(url, s.model)
-  return new Provider(ollamaTransport(url, s.model), async () => { if (stopOllama()) await ensureOllama(s.ollamaUrl) })
+  return new Provider(ollamaTransport(url, s.model), async () => {
+    console.warn(`model call failed, ${(await restartOllama(s.ollamaUrl)) ? 'restarted our Ollama' : 'not our Ollama, so left alone'}`)
+  })
 }
 
 function lockDown(): void {
