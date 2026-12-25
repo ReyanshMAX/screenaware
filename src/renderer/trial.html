@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Webcam trial</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data: app:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'">
+<style>body{font:18px system-ui;margin:0;background:#111;color:#eee;display:grid;place-content:center;height:100vh;text-align:center}
+h1{font-size:64px;margin:0 0 16px}button{font:inherit;padding:12px 28px}video{width:200px;transform:scaleX(-1);margin:16px auto;display:block}p{max-width:640px}</style></head>
+<body><h1 id="big">Webcam trial</h1><p id="sub">About 3.5 minutes. Turn your sound on: a voice tells you what to do. Video is not saved; only head angles are.</p>
+<video id="v" muted playsinline></video><div><button id="go">Start</button></div><p id="n"></p>
+<script type="module" src="./trial.ts"></script></body></html>

@@ -11,3 +11,5 @@ kill-tests/images/
 kill-tests/results/raw/
 captures/
 *.sqlite*
+
+src/renderer/public/mediapipe/wasm/

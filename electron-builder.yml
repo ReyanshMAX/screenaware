@@ -1,0 +1,9 @@
+appId: app.workreceipt.desktop
+productName: WorkReceipt
+directories: { output: release }
+files: ["out/**", "package.json"]
+# Both native modules ship N-API prebuilds, which are ABI-stable. Nothing to compile.
+npmRebuild: false
+asarUnpack: ["**/*.node", "node_modules/get-windows/**", "node_modules/uiohook-napi/**"]
+win: { target: nsis }
+nsis: { oneClick: false, allowToChangeInstallationDirectory: true, artifactName: "WorkReceipt-Setup-${version}.${ext}" }
