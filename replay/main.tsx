@@ -26,7 +26,7 @@ function Replay() {
   const log = useMemo(() => frames.slice(0, i + 1).filter((x, n, all) => n === 0 || !same(x, all[n - 1])).slice(-6), [i])
   return <main className="replay">
     <header><h1>One work session, from task to receipt</h1>
-      <p>WorkReceipt is a Windows app that checks what is on your screen against the task you declared. This page replays a <b>recorded sample session</b>: staged windows, judged by the real app running {sample.model} on {sample.machine}. It plays at {SPEED} times real speed.</p>
+      <p>WorkReceipt is a Windows app that checks what is on your screen against the task you declared. This page replays a <b>recorded sample session</b>: staged screenshots fed to the real app, running {sample.model} on {sample.machine}. It plays at {SPEED} times real speed.</p>
       <p><a href={`${REPO}/releases/latest`}>Download for Windows</a> <a href={REPO}>Source code</a></p></header>
     <section className="contract"><h2>{receipt.task}</h2><p>Planned {receipt.plannedMin} minutes. Done when: {sample.criteria.join('; ')}.</p></section>
     <div className="row controls"><button className="primary" onClick={() => { if (over) setI(0); setPlay(!play) }}>{play ? 'Pause' : over ? 'Play again' : 'Play'}</button>
@@ -34,7 +34,7 @@ function Replay() {
       <button onClick={() => { setPlay(false); setI(frames.length - 1) }}>Skip to receipt</button></div>
     <div className="stage">
       <section className="screen" aria-label="Window in front"><h3>Window in front</h3><p className="title">{f.title || (f.state === 'private' ? 'Excluded window, not captured' : 'WorkReceipt')}</p><p className="hint">{f.app}</p>
-        <ol>{log.map((x) => <li key={x.elapsedSec}><time>{clock(x.elapsedSec)}</time><span>{x.alert ? <b>{x.alert.text}</b> : <>{STATE_NAME[x.state]}{x.activity ? `: ${x.activity}` : ''}</>}</span></li>)}</ol></section>
+        <ol>{log.map((x) => <li key={x.elapsedSec}><time>{clock(x.elapsedSec)}</time><span>{x.alert ? <b>{x.alert.text}</b> : x.state === 'unscored' ? 'Checking the new window' : <>{STATE_NAME[x.state]}{x.activity ? `: ${x.activity}` : ''}</>}</span></li>)}</ol></section>
       <div className="hudwrap" inert><HudView s={{ ...f, quietUntil: 0 }} on={{ act() {}, toggleBreak() {}, end() {}, mark() {} }} /></div>
     </div>
     <Bar segments={segs} />

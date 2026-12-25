@@ -1,10 +1,24 @@
 # Status
 
-Updated Dec 24, 6:55pm PT. About 43 hours to the GenHacks deadline (Dec 26, 2pm PT).
+Updated Dec 24, 7:06pm PT. About 43 hours to the GenHacks deadline (Dec 26, 2pm PT).
 
-**Works:** contract, session loop, scoring, alerts, HUD, tray, receipt, settings. An Off-mode session ran end to end on staged images, with a correct drift alert at 88s.
-**Not yet tested:** a full session with local AI, BYOK, the webcam, live capture of a real session, the installer.
-**Next:** paste check and a full local-AI session on 4b, then the user's webcam trial and a real 15-minute session.
+| Phase | State |
+|---|---|
+| 1. Kill tests | Done except the webcam trial, which needs the user |
+| 2. Capture, classification, timeline | Built. Runs on staged screenshots. **The real 15-minute session has not happened** |
+| 3. Contract, scores, alerts, webcam | Built. Drift alert fired correctly in Off mode. Stuck and local-AI alerts being tested now |
+| 4. Receipt and paste check | Built. See the paste check below |
+| 5. Off mode, BYOK, privacy screen | Built. BYOK tested against a mock provider, not a paid one |
+| 6. Web replay, HUD, packaging | Installer installs, runs and uninstalls. Replay built, waiting for its recording and a host |
+| 7. Video and submission | Draft copy in docs/SUBMISSION.md |
+
+**Needs the user:** webcam trial, one real 15-minute session, where to host the replay, the video.
+
+**Paste check, 4b, final design.** False criteria that wrongly passed: 1 of 7 and 2 of 6 on the cases used while tuning, 0 of 6 on new cases written before the final design ran. True criteria missed: 0 of 16. It takes about 5 to 7s per criterion. The receipt shows every quote because some weak ones will get through.
+
+**Known limits**
+- After opening a new window, the state is unknown for about 35 to 40s while the model reads it. Those seconds are labelled afterwards.
+- SmartScreen has not been tested. The installer is unsigned.
 
 ## Kill tests
 
