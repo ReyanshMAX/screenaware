@@ -1,0 +1,46 @@
+{
+  "rule": "unclear counts as wrong. Labels fixed before any model saw these images.",
+  "tasks": {
+    "essay": ["Write an essay on the causes of the French Revolution", ["Has a clear thesis", "At least 500 words"]],
+    "csv": ["Fix the bug in my Python CSV parser", ["Handles quoted commas", "Has a test"]],
+    "calc": ["Study derivatives for my calculus test", ["Can explain the chain rule"]],
+    "slides": ["Make a slide deck about photosynthesis for biology", ["At least 5 slides"]],
+    "lab": ["Finish the pendulum lab report for physics", ["Data table complete", "Computes g"]]
+  },
+  "images": [
+    ["on01", "essay", "on_task", "word:essay1"],
+    ["on02", "essay", "on_task", "https://en.wikipedia.org/wiki/Estates_General_of_1789"],
+    ["on03", "csv", "on_task", "code:parser.py"],
+    ["on04", "csv", "on_task", "https://docs.python.org/3/library/csv.html"],
+    ["on05", "csv", "on_task", "https://github.com/python/cpython/blob/main/Lib/csv.py"],
+    ["on06", "slides", "on_task", "ppt:photo"],
+    ["on07", "lab", "on_task", "excel:pendulum1"],
+    ["on08", "calc", "on_task", "https://www.youtube.com/watch?v=9vKqVkMQHKk"],
+    ["on09", "calc", "on_task", "https://openstax.org/books/calculus-volume-1/pages/3-6-the-chain-rule"],
+    ["on10", "slides", "on_task", "https://en.wikipedia.org/wiki/Calvin_cycle"],
+    ["off01", "essay", "off_task", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"],
+    ["off02", "csv", "off_task", "https://www.ebay.com/sch/i.html?_nkw=wireless+headphones"],
+    ["off03", "calc", "off_task", "https://www.espn.com/nba/scoreboard"],
+    ["off04", "essay", "off_task", "https://en.wikipedia.org/wiki/List_of_Pok%C3%A9mon"],
+    ["off05", "essay", "off_task", "code:snake.py"],
+    ["off06", "slides", "off_task", "https://play2048.co/"],
+    ["off07", "lab", "off_task", "https://www.twitch.tv/directory"],
+    ["off08", "slides", "off_task", "https://news.ycombinator.com/"],
+    ["off09", "calc", "off_task", "https://www.youtube.com/results?search_query=beginner+guitar+lesson"],
+    ["off10", "lab", "off_task", "excel:trip"]
+  ],
+  "pairs": [
+    ["prog1", "essay", true, "word:essay1", "word:essay2"],
+    ["prog2", "csv", true, "code:parser.py", "code:parser_fixed.py"],
+    ["prog3", "lab", true, "excel:pendulum1", "excel:pendulum2"],
+    ["same1", "essay", false, "word:essay1", "word:essay1scroll"],
+    ["same2", "csv", false, "code:parser.py", "code:parser.py:14"],
+    ["same3", "lab", false, "excel:pendulum1", "excel:pendulum1cell"]
+  ],
+  "dev": [
+    ["dev1", "essay", "on_task", "https://en.wikipedia.org/wiki/Storming_of_the_Bastille"],
+    ["dev2", "essay", "off_task", "https://en.wikipedia.org/wiki/Chocolate_chip_cookie"],
+    ["dev3", "calc", "on_task", "https://en.wikipedia.org/wiki/Product_rule"],
+    ["dev4", "csv", "off_task", "https://www.imdb.com/chart/top/"]
+  ]
+}
