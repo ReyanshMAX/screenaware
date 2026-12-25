@@ -1,6 +1,6 @@
 # screenaware
 
-Windows Electron app. Watches the screen during a session the user starts, detects off-track and stuck, ends with a receipt. Local AI via Ollama by default.
+Windows Electron app. Watches the screen during a session the user starts, detects off-track and stuck, keeps every session as a book on a shelf with its own stats. Local AI via Ollama by default.
 
 Read `STATUS.md` first, then `docs/PRODUCT.md` and `docs/ARCHITECTURE.md`. Decisions are in `docs/DECISIONS.md`; do not reopen them without a new fact.
 

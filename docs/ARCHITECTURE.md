@@ -4,7 +4,7 @@ Matches the code as of Dec 24. Constants are starting values except where kill-t
 
 ## Processes
 - **Main:** session state, capture, window polling, input counts, scoring, AI calls, storage, tray.
-- **Renderer:** contract, receipt, settings, privacy screen.
+- **Renderer:** home shelf, library, stats, new session, live session, session page, settings.
 - **HUD:** small always-on-top window.
 - **Webcam:** hidden renderer running MediaPipe. Sends only `{facePresent, yaw, pitch, t}` to main. Model and WASM files ship with the app, not from a CDN.
 
@@ -97,7 +97,7 @@ interface Provider {
   verifyEvidence(input: PasteInput): Promise<CriterionResult[]>
 }
 ```
-Alerts and the receipt's notes use templates, not the model.
+Alerts and the summary's notes use templates, not the model.
 
 - **Local:** Ollama's native API, needed to set `num_ctx`. The app starts its own Ollama process with the integrated GPU enabled and cloud features disabled, and stops it on quit. Loopback addresses only. Reject cloud-hosted models, because Ollama can forward those off the machine.
 - **BYOK:** one OpenAI-compatible client with a configurable base URL. We can test it against Ollama's compatible endpoint, not against paid providers.

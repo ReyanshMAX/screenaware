@@ -48,3 +48,8 @@ Written as work happens, for the Vixentio multi-agent prize. Record who did what
 - The paste check first let 4 of 7 false criteria through. Asking about one criterion at a time and adding a sceptical second pass brought unseen cases to 0 of 6.
 - Published v0.1.0.
 - The user renamed the product from WorkReceipt to screenaware. Tested the upgrade from the real 0.1.1 installer: old app replaced, settings and encrypted key kept. Published v0.2.0.
+
+## Dec 24 to 25, redesign
+- The user rejected the receipt idea and, in turn: an up-and-down chart look, a card dashboard, three mockups, a music-app layout and a trail map. Picking colors for Claude (five blues and greys) and naming the closest sketch (an upright bookshelf) is what settled it.
+- The user asked for books that rise under the mouse, a full page per book, shade instead of an orange strip, and no "not judged" time.
+- Testing that last one showed that a page visited briefly could be dropped from the model's queue and never judged. Each window now has its own place in line.

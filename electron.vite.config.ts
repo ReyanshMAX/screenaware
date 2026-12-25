@@ -15,6 +15,7 @@ export default defineConfig({
   preload: { build: { rollupOptions: { input: { index: resolve('src/preload/index.ts'), webcam: resolve('src/preload/webcam.ts'), trial: resolve('src/preload/trial.ts') }, output: { format: 'cjs', entryFileNames: '[name].cjs' } } } },
   renderer: {
     plugins: [react()],
-    build: { rollupOptions: { input: { index: page('index'), hud: page('hud'), webcam: page('webcam'), trial: page('trial') } } }
+    // Inlined assets become data: URLs, which the page's security policy blocks for fonts.
+    build: { assetsInlineLimit: 0, rollupOptions: { input: { index: page('index'), hud: page('hud'), webcam: page('webcam'), trial: page('trial') } } }
   }
 })

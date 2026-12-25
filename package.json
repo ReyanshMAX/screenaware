@@ -1,8 +1,8 @@
 {
   "name": "screenaware",
   "productName": "screenaware",
-  "version": "0.2.0",
-  "description": "Checks what is on your screen against the task you declared, and ends with a receipt.",
+  "version": "0.3.0",
+  "description": "Checks what is on your screen against the task you declared, and shows you how each session went.",
   "author": "Reyansh Rastogi",
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 # screenaware
 
-A Windows desktop app that watches your screen during a work session you start, compares what you are doing with the task you declared, notices when you are off track or stuck, and ends with a receipt: claimed time, focused time, and output checked against your own definition of done.
+A Windows desktop app that watches your screen during a work session you start, compares what you are doing with the task you declared, notices when you are off track or stuck, and keeps each session as a book on your shelf: open one to see how focused you were, where the time went, and whether your work meets your own definition of done.
 
 In local mode, AI runs through Ollama on your machine and screenshots never leave it. You can instead bring your own API key, or turn AI off.
 
@@ -30,7 +30,7 @@ Judging a screen against a task is not new. Checked by web search on Dec 24, 202
 - [Prove It](https://www.producthunt.com/products/prove-it): blocks distractions until AI accepts proof that the work is done.
 - [FocusTrack](https://focustrack.vercel.app) (Mac): optional local vision through Ollama.
 
-What we have not found elsewhere in one tool: treating being stuck as different from being off task, and a session receipt that checks pasted work against your own criteria, with a quote for each claim and "unverified" when there isn't one.
+What we have not found elsewhere in one tool: treating being stuck as different from being off task, and a session summary that checks pasted work against your own criteria, with a quote for each claim and "unverified" when there isn't one.
 
 ## Docs
 

@@ -3,7 +3,7 @@
 Draft copy. Every claim here has a test behind it, listed at the bottom. Items marked TODO need the user.
 
 ## One line
-screenaware checks what is on your screen against the task you set, tells you when you are off track or stuck, and ends with a receipt for the work.
+screenaware checks what is on your screen against the task you set, tells you when you are off track or stuck, and keeps every session on a shelf so you can see how it really went.
 
 ## Description
 I sat down for two hours. How much of that was work?
@@ -12,7 +12,7 @@ screenaware is a Windows app for students working alone. You write one sentence 
 
 It treats two problems differently. If you drift, it names what it saw: "Off task about 90s (YouTube)". If you are on the task but the screen has not moved, it says so instead of calling you distracted.
 
-At the end you paste what you made. The app counts the words itself and checks your own criteria, and each one it accepts comes with a quote that must really appear in your work. If there is no such quote, the receipt says unverified.
+At the end you paste what you made. The app counts the words itself and checks your own criteria, and each one it accepts comes with a quote that must really appear in your work. If there is no such quote, it says unverified.
 
 ## Privacy
 - In local mode the image goes to Ollama on the same machine and is then dropped. It is never written to disk. Cloud models and addresses off the machine are refused.
@@ -29,7 +29,7 @@ Stock Ollama ignores Intel integrated GPUs. Turning that on took a frame from 72
 - 31s a frame, so the state lags when you open a new window.
 - The model could not judge progress (3 of 6 test pairs), so that feature was dropped. Stuck means the screen has not changed.
 - Accuracy was 20 of 20, on screens we staged. Real use will be messier.
-- The paste check can still accept a weak quote. That is why the receipt shows it.
+- The paste check can still accept a weak quote. That is why each quote is shown.
 - Tested on one laptop.
 
 ## Judge path

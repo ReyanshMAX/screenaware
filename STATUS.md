@@ -1,17 +1,17 @@
 # Status
 
-Updated Dec 24, 11pm PT. About 39 hours to the GenHacks deadline (Dec 26, 2pm PT).
+Updated Dec 25, 12:45am PT. About 37 hours to the GenHacks deadline (Dec 26, 2pm PT).
 
-**Installer:** [v0.2.0](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.2.0), public, unsigned. Renamed from WorkReceipt to screenaware.
+**Installer:** [v0.3.0](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.3.0), public, unsigned.
 
 | Phase | State |
 |---|---|
 | 1. Kill tests | Done |
 | 2. Capture, classification, timeline | Works on staged screenshots. **The real 15-minute session has not happened** |
 | 3. Contract, scores, alerts, webcam | On staged screenshots with local AI, drift fired 87s after the switch and stuck after about 4 minutes of no movement. Webcam trial passed, but not yet used in a full session |
-| 4. Receipt and paste check | Done. A false criterion came back unverified |
+| 4. Session page and paste check | Done. A false criterion came back unverified |
 | 5. Off mode, BYOK, privacy screen | Off mode ran a full session and starts no Ollama. BYOK tested against a mock provider only |
-| 6. Web replay, HUD, packaging | Installer done. Plain replay page live at https://screenaware.vercel.app, deploys on every push. The user will restyle it later |
+| 6. Web replay, HUD, packaging | Installer done. Plain replay page live at https://screenaware.vercel.app, deploys on every push, in the bookshelf design |
 | 7. Video and submission | Draft copy in docs/SUBMISSION.md |
 
 **Needs the user:** one real 15-minute session, the video, the submission.
