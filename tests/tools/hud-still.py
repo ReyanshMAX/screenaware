@@ -38,6 +38,10 @@ try:
     time.sleep(3); h = hud(); r0 = win32gui.GetWindowRect(h); threading.Thread(target=watch, args=(h,), daemon=True).start()
     time.sleep(8); r = win32gui.GetWindowRect(h)
     check(f'still for 8s: {r0} -> {r}', r == r0)
+    if 'watch' in sys.argv:  # nothing scripted: any move at all is a bug, unless the mouse was down
+        time.sleep(32); moves = {x[1] for x in trace}
+        check(f'never moved in 40s with nothing driving it: {moves}', moves == {r0})
+        raise SystemExit
     # Each forced height is put back by the next render, so this opens and closes like an alert does.
     js('hud.html', "(async()=>{for(let i=0;i<12;i++){window.wr.hudHeight(180+i*7);await new Promise(r=>setTimeout(r,250));window.wr.hudHeight(document.querySelector('.hudbox').offsetHeight);await new Promise(r=>setTimeout(r,250))}})()")
     time.sleep(1.5); r = win32gui.GetWindowRect(h)
@@ -51,6 +55,7 @@ try:
     time.sleep(6); e = win32gui.GetWindowRect(h)
     # Up to 2px of rounding when a drag ends is fine: it happens once and never adds up.
     check(f'stays where it was dragged: {d} -> {e}', abs(e[0] - d[0]) <= 2 and abs(e[3] - d[3]) <= 2 and abs(e[0] - (r[0] - 300)) <= 2)
+except SystemExit: pass
 except Exception as x: check(repr(x), False)
 subprocess.run(['taskkill', '/PID', str(app.pid), '/T', '/F'], capture_output=True)
 tracing = False
