@@ -1,0 +1,34 @@
+# Decisions
+
+"User" means the user chose it or accepted the proposed default on Dec 24. "Claude" means an implementation choice, open to challenge.
+
+| # | Decision | By | Why, and what was rejected |
+|---|---|---|---|
+| 1 | Pitch to students, usable by anyone | User | A pitch for everyone is weak on impact |
+| 2 | Judge general screen work, no task-type focus | User | Rejected an essay-centred product. Replaces the earlier writing/coding/reading picker |
+| 3 | The model labels each frame producing or consuming | Claude | Reading still needs more time than writing before Stuck fires, without asking the user |
+| 4 | Screenshots are the main evidence of activity | User | Rejected file hashes, which miss Google Docs and most work |
+| 5 | Output is checked by pasting work at the end, with word counts | User | Rejected scrolling through the work on camera: slow locally, misses content |
+| 6 | Optional paste at the start too | Claude | An end count alone can't show how many words were added this session |
+| 7 | Word count is a fact, not a score | Claude | More words is not better work |
+| 8 | Quotes must match the pasted text or the result is unverified | Claude | Cheap check against invented evidence |
+| 9 | Leaky integrate-and-fire scoring | User | Rejected fixed timers. Weak signals fade, combined ones fire |
+| 10 | Separate off-track and stuck scores | User | Telling a stuck person they're distracted is wrong |
+| 11 | Rereading is inferred from the screen | User | Webcam gaze error of about 200px spans several lines. Rejected gaze-based reread counts |
+| 12 | Webcam optional, presence and head direction only | User | The app must work without a camera |
+| 13 | Paper mode in v1, first to be dropped | User | Useful for students, but can't tell notes from a phone |
+| 14 | Focus and Output only | User | Efficiency combined the other two and was hard to defend |
+| 15 | Stuck time counts toward Focus | Claude | The person is working |
+| 16 | One OpenAI-compatible BYOK client | User | No key to test with. Rejected four provider clients |
+| 17 | Local mode is loopback only, no Ollama cloud models | Claude | Otherwise "nothing leaves this machine" could be false |
+| 18 | Web replay plus Windows download for judges | User | Most won't install Ollama |
+| 19 | WorkReceipt, AI + Education | User | Privacy stays in the pitch |
+| 20 | Build locally on the Envy | User | The cloud container has no Windows, webcam, or Ollama |
+| 21 | Quiet for 10 minutes after three ignored alerts | Claude | Repeating an ignored alert gets the app closed |
+| 22 | "Part of my task" button during a session | Claude | A tutorial can look like a distraction |
+| 23 | Cut redaction regions, learned thresholds, history, PDF | User | Time. Excluded apps cover the main privacy need |
+
+## Corrections to the original brief
+- `uiohook-napi` is not the only native dependency. `get-windows` 10.0.0 also uses a native addon on Windows and downloads or compiles it at install (checked in the npm package, Dec 24). `uiohook-napi` 1.5.5 ships a Windows x64 binary.
+- 10-20s per frame is unproven on this laptop and may be optimistic. Kill test 1 measures it.
+- Stuck can't be judged from one screenshot, so kill test 1 also uses before/after pairs.
