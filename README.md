@@ -1,20 +1,34 @@
 # WorkReceipt
 
-Status: pre-build. Specification only, no working app yet. See [STATUS.md](STATUS.md).
-
 A Windows desktop app that watches your screen during a work session you start, compares what you are doing with the task you declared, notices when you are off track or stuck, and ends with a receipt: claimed time, focused time, and output checked against your own definition of done.
 
 In local mode, AI runs through Ollama on your machine and screenshots never leave it. You can instead bring your own API key, or turn AI off.
 
+## Run it
+
+Needs Windows 10 or 11, and Node 22.12+ to build.
+
+```
+npm install
+npm run pack
+release\win-unpacked\WorkReceipt.exe
+```
+
+AI off works with nothing else installed. For local AI, install [Ollama](https://ollama.com) 0.40 or newer and run `ollama pull qwen3-vl:4b-instruct` (3.3 GB). The app starts its own Ollama process so it can use an Intel integrated GPU, which stock Ollama skips.
+
+Test results and known problems are in [STATUS.md](STATUS.md).
+
 ## Similar tools
 
-Screen-vs-task judging already exists. This comparison comes from our initial research and must be rechecked before submission (see [open questions](docs/OPEN_QUESTIONS.md)).
+Judging a screen against a task is not new. Checked by web search on Dec 24, 2026, from listings and the makers' own pages, not by using the products:
 
-- FocusDragon (Mac): screenshots judged by a cloud model, closes distractions.
-- Hawser, AimlockAI (Windows): watch the screen and notify.
-- RescueTime, Rize: log and categorize apps and sites.
+- [Hawser](https://alternativeto.net/software/hawser/about/) (Windows): nudges you when your screen drifts from your task. Its [privacy policy](https://cookimpactsoftware-site.pages.dev/privacy.html) says analysis is local by default, with an optional cloud mode.
+- [FocusDragon](https://focusdragon.vercel.app/faqs) (Mac): a blocker with an optional AI check. Its FAQ says text only, no screenshots.
+- [aimlock.ai](https://addons.mozilla.org/addon/aimlockai-browser-extension/): a desktop app with a browser extension that sends the active tab for distraction detection.
+- [Prove It](https://www.producthunt.com/products/prove-it): blocks distractions until AI accepts proof that the work is done.
+- [FocusTrack](https://focustrack.vercel.app) (Mac): optional local vision through Ollama.
 
-What we do differently: local by default on Windows, separate detection of being stuck as opposed to being off task, and a receipt that checks output instead of assuming it.
+What we have not found elsewhere in one tool: treating being stuck as different from being off task, and a session receipt that checks pasted work against your own criteria, with a quote for each claim and "unverified" when there isn't one.
 
 ## Docs
 
