@@ -113,7 +113,6 @@ export interface Receipt {
   segments: Segment[]
   notes: string[]
   change: string
-  notesBy: 'model' | 'rules'
   input: { keys: number; clicks: number; scrolls: number } | null
 }
 

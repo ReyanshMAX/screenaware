@@ -55,7 +55,7 @@ export function ReceiptView({ r }: { r: Receipt }) {
     </section>
     {r.observed.length > 0 && <section><h3>Observed on screen, not verified</h3><ul style={{ gap: 2 }}>{r.observed.map((x) => <li key={x}>{x}</li>)}</ul></section>}
     <section><h3>Notes</h3><ul style={{ gap: 6 }}>{r.notes.map((n) => <li key={n}>{n}</li>)}</ul><p style={{ marginTop: 10 }}><b>Next time:</b> {r.change}</p>
-      <p style={{ marginTop: 8 }}><small>{r.notesBy === 'model' ? 'Written by the model from the numbers above.' : 'Written by fixed rules from the numbers above.'}</small></p></section>
+      <p style={{ marginTop: 8 }}><small>Written by fixed rules from the numbers above.</small></p></section>
   </article>
 }
 

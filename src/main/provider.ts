@@ -169,23 +169,4 @@ Does the PASSAGE itself do what the CLAIM says? Being on the same topic is not e
     // Only ever lowers a result.
     return verdict === 'partly' ? { ...r, status: 'partial' } : r
   }
-
-  sessionPostmortem(facts: string): Promise<{ notes: string[]; change: string }> {
-    return this.ask({
-      prompt: `Facts about one work session:
-${facts}
-
-Write at most 3 short observations (under 20 words each) and one change to try next time (under 20 words). Use only these facts and only numbers that appear in them. Plain words, no praise, no blame, no guesses about motives.`,
-      schema: obj({ notes: { type: 'array', items: { type: 'string', maxLength: 160 }, minItems: 1, maxItems: 3 }, change: { type: 'string', maxLength: 160 } }), maxTokens: 260, timeoutMs: 120000
-    }, (raw) => {
-      try {
-        const o = JSON.parse(raw) as { notes?: unknown[]; change?: unknown }
-        const notes = (o.notes ?? []).map((n) => str(n, 180)).filter(Boolean).slice(0, 3), change = str(o.change, 180)
-        // A number the facts don't contain was made up.
-        const known = new Set(facts.match(/\d+(?:\.\d+)?/g) ?? [])
-        const ok = [...notes, change].every((s) => (s.match(/\d+(?:\.\d+)?/g) ?? []).every((n) => known.has(n)))
-        return notes.length && change && ok ? { notes, change } : null
-      } catch { return null }
-    })
-  }
 }

@@ -84,7 +84,7 @@ function Live({ s, criteria, setCriteria }: { s: LiveStatus; criteria: string[];
   useEffect(() => { if (s.approval === 'waiting_for_user') void wr.getPreview().then(setPreview); else setPreview(null) }, [s.approval])
   if (preview) return <div className="stack preview">
     <h1>This is what would be sent</h1>
-    <p>Nothing has been sent yet. If you approve, frames like this one go to your provider for the rest of this session, along with the text below. At the end, so do any work you paste, your criteria, and session totals. Your provider's own retention policy applies.</p>
+    <p>Nothing has been sent yet. If you approve, frames like this one go to your provider for the rest of this session, along with the text below. At the end, so do any work you paste and your criteria. Your provider's own retention policy applies.</p>
     <div className="row"><button className="primary" onClick={() => void wr.approve(true)}>Approve and send for this session</button><button onClick={() => void wr.approve(false)}>Send nothing, continue with AI off</button></div>
     <img src={preview.image} alt="The window image that would be sent" /><pre>{preview.text}</pre></div>
   return <div className="stack">

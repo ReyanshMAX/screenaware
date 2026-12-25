@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { CHUNK, MAX_CHUNKS, openAiTransport, parseClassification, Provider } from '../src/main/provider.ts'
 import { assertLoopback } from '../src/main/ollama.ts'
 import { placeName, windowKey } from '../src/shared/labels.ts'
-import { buildReceipt, facts } from '../src/shared/receipt.ts'
+import { buildReceipt } from '../src/shared/receipt.ts'
 
 const good = { evidence: 'x', activity: 'writing', mode: 'producing', state: 'on_task', progress_delta: 'none', confidence: 0.9 }
 const frame = { task: 't', criteria: [], app: 'a', title: 'b', elapsedMin: 0, changed: false }
@@ -49,10 +49,6 @@ test('text past the limit or in a failed part is reported as unchecked', async (
   assert.equal(r.results[0]!.status, 'unverified')
   assert.equal(r.uncheckedChars, 15)
 })
-test('a summary with a number that is not in the facts is refused', async () => {
-  const p = new Provider(async () => JSON.stringify({ notes: ['You focused for 47 min.'], change: 'Start earlier.' }))
-  await assert.rejects(p.sessionPostmortem('Locked in 12 min'))
-})
 test('local mode is loopback only', () => {
   assert.equal(assertLoopback('http://127.0.0.1:11434/'), 'http://127.0.0.1:11434')
   for (const u of ['http://192.168.1.5:11434', 'https://ollama.com', 'http://127.0.0.1.evil.com:11434', 'http://localhost@evil.com']) assert.throws(() => assertLoopback(u))
@@ -71,5 +67,4 @@ test('skipping the paste gives no Output number', () => {
   assert.equal(r.output.value, null)
   assert.equal(r.output.label, 'unverified')
   assert.equal(r.focus.value, 100)
-  assert.match(facts(r), /No work was pasted/)
 })

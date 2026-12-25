@@ -49,6 +49,14 @@ test('sitting still on the task reads as stuck, never as drifting', () => {
   for (let i = 1; i <= 100; i++) last = e.step(1, { ...base, vision: 'on_task', noProgress: true, screenUnchanged: true, idleSec: i, headAway: true, facePresent: true }).state
   assert.equal(last, 'drifting')
 })
+test('moving again after a stuck alert ends the stuck spell', () => {
+  const e = new ScoreEngine(), still = { ...base, vision: 'on_task' as const, noProgress: true }
+  let r = e.step(1, still)
+  while (!r.fired) r = e.step(1, still)
+  assert.equal(e.step(1, still).state, 'stuck')
+  e.progress()
+  assert.equal(e.step(1, still).state, 'locked_in')
+})
 test('late verdicts label the wait, and drift claims its run-up', () => {
   const t = new Timeline()
   for (let i = 0; i < 30; i++) t.add({ t: i * 1000, state: 'unscored', vision: 'none', key: 'a', app: 'Word', activity: '' })

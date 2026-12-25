@@ -19,26 +19,10 @@ export function buildReceipt(i: ReceiptInput): Receipt {
     words: i.pasted !== null ? { total, added: i.startText ? total - countWords(i.startText) : null } : null,
     uncheckedChars: i.uncheckedChars, observed: i.observed,
     driftEpisodes: episodes(i.segments, 'drifting'), stuckEpisodes: episodes(i.segments, 'stuck'), switches: switches(i.segments),
-    alerts: i.alerts, segments: i.segments, input: i.input, notes: [], change: '', notesBy: 'rules'
+    alerts: i.alerts, segments: i.segments, input: i.input, notes: [], change: ''
   }
   Object.assign(r, ruleNotes(r))
   return r
-}
-
-/** What the summary model may use. Numbers are already rounded the way the receipt shows them. */
-export function facts(r: Receipt): string {
-  const longest = longestRun(r.segments)
-  return [
-    `Task: ${r.task}`,
-    `Planned ${Math.round(r.plannedMin)} min, session lasted ${mins(r.claimedMin)}`,
-    `Locked in ${mins(r.focus.lockedMin)}, stuck ${mins(r.focus.stuckMin)}, drifting ${mins(r.focus.driftingMin)}, away ${mins(r.focus.awayMin)}, not scored ${mins(r.focus.notScoredMin)}`,
-    `Longest focused stretch: ${mins(longest.min)}`,
-    `Off-track episodes: ${r.driftEpisodes}${places(r).length ? ` (${places(r).join('; ')})` : ''}`,
-    `Stuck episodes: ${r.stuckEpisodes}`,
-    `App switches: ${r.switches}`,
-    ...r.criteria.map((c) => `Criterion "${c.criterion}": ${c.status}`),
-    ...(r.words ? [`Words in the pasted work: ${r.words.total}`] : ['No work was pasted'])
-  ].join('\n')
 }
 
 function longestRun(segs: Segment[]): { min: number } {

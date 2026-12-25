@@ -49,7 +49,9 @@ export class ScoreEngine {
 
   /** Call once per new verdict, not every second. */
   onTaskEvidence(): void { this.offTrack.halve() }
-  progress(): void { this.stuck.halve() }
+  progress(): void { this.stuck.halve(); this.stillSinceAlert = false }
+  /** Nothing has moved since the last stuck alert. Once something does, that spell is over. */
+  private stillSinceAlert = false
   /** Off-task seconds that passed while the model was still answering. Can raise the score, never fire it. */
   creditOffTask(sec: number): void {
     if (this.offTrack.refractory > 0) return
@@ -73,6 +75,7 @@ export class ScoreEngine {
     }
     const offFired = this.offTrack.step(dt, offDrive)
     const stuckFired = this.stuck.step(dt, stuckDrive)
+    if (stuckFired) this.stillSinceAlert = true
     const fired = offFired ? { kind: 'off_track' as const, causes: off } : stuckFired ? { kind: 'stuck' as const, causes: stuck } : null
     return { state: this.state(s, away), fired }
   }
@@ -80,7 +83,7 @@ export class ScoreEngine {
   private state(s: Signals, away: boolean): State {
     if (s.paused) return s.paused
     if (away) return 'away'
-    const stuck = this.stuck.value >= FIRE / 2 || (this.stuck.refractory > 0 && s.vision === 'on_task' && s.noProgress)
+    const stuck = this.stuck.value >= FIRE / 2 || (this.stuck.refractory > 0 && this.stillSinceAlert && s.vision === 'on_task' && s.noProgress)
     // Sitting still on your own task also feeds the off-track score. That is stuck, not distracted.
     if (s.vision === 'on_task' && !s.headAway && (stuck || (s.noProgress && this.offTrack.value >= FIRE / 2))) return 'stuck'
     if (this.offTrack.value >= FIRE / 2 || (this.offTrack.refractory > 0 && s.vision === 'off_task')) return 'drifting'

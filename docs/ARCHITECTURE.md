@@ -95,10 +95,9 @@ interface Provider {
   suggestCriteria(task: string): Promise<string[]>
   classifyFrame(input: FrameInput): Promise<Classification>
   verifyEvidence(input: PasteInput): Promise<CriterionResult[]>
-  sessionPostmortem(input: SessionSummary): Promise<string[]>
 }
 ```
-Alerts use templates, not the model.
+Alerts and the receipt's notes use templates, not the model.
 
 - **Local:** Ollama's native API, needed to set `num_ctx`. The app starts its own Ollama process with the integrated GPU enabled and cloud features disabled, and stops it on quit. Loopback addresses only. Reject cloud-hosted models, because Ollama can forward those off the machine.
 - **BYOK:** one OpenAI-compatible client with a configurable base URL. We can test it against Ollama's compatible endpoint, not against paid providers.

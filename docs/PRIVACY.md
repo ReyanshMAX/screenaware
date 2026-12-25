@@ -26,7 +26,7 @@ Only during a session you start. An indicator stays visible throughout. A hotkey
 | Task, criteria, activity labels | Ollama on this machine | Your chosen provider | Not sent |
 | Pasted work | Ollama on this machine | Your chosen provider | Not sent |
 | Webcam video | Never leaves the app | Never leaves the app | Never leaves the app |
-| Input counts | Stay in the app | Session totals may be sent for the summary | Stay in the app |
+| Input counts | Stay in the app | Stay in the app | Stay in the app |
 
 Local mode accepts only an Ollama address on this machine and rejects Ollama's cloud-hosted models.
 

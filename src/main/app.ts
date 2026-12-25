@@ -8,7 +8,7 @@ import { Session } from './session'
 import { realSource, simSource } from './source'
 import { Store } from './store'
 import { countCriterion } from '../shared/paste'
-import { buildReceipt, facts } from '../shared/receipt'
+import { buildReceipt } from '../shared/receipt'
 import { DEFAULT_EXCLUDED } from '../shared/exclude'
 import type { AiCheck, SettingsView } from '../shared/api'
 import type { AiMode, Contract, CriterionResult, Receipt, Settings } from '../shared/types'
@@ -193,9 +193,6 @@ async function finish(p: { pasted: string | null; selfReported: boolean[] | null
     ...(s.contract.startText ? { startText: s.contract.startText } : {}), pasted: text, uncheckedChars: unchecked,
     observed: [...new Set(store.onTaskActivities(s.id))].slice(0, 6), alerts: s.alerts, segments, input: store.inputTotals(s.id)
   })
-  if (s.provider) {
-    try { Object.assign(r, await s.provider.sessionPostmortem(facts(r)), { notesBy: 'model' }) } catch { /* the rule-based notes stand */ }
-  }
   store.saveReceipt(r)
   ended = null
   return r
