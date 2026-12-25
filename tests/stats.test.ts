@@ -1,3 +1,4 @@
+import { buildSummary } from '../src/shared/summary.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addDays, computeStats, dayStart, focusRate, working } from '../src/shared/stats.ts'
@@ -36,4 +37,11 @@ test('days step by calendar, not by 24 hours', () => {
   const spring = new Date(2026, 2, 8).getTime()
   assert.equal(new Date(addDays(spring, 1)).getHours(), 0)
   assert.equal(computeStats([], dayStart(new Date(2026, 2, 1).getTime()), dayStart(new Date(2026, 2, 31).getTime())).days.length, 31)
+})
+
+test('an app used for the task is not one to close', () => {
+  const seg = (state: 'locked_in' | 'drifting', from: number, to: number, place: string, activity: string) => ({ state, start: from * 1000, end: to * 1000, app: 'Chrome', place, activity })
+  const make = (segments: ReturnType<typeof seg>[]) => buildSummary({ sessionId: 1, task: 't', mode: 'local', start: 0, end: 200000, plannedMin: 5, criteria: [], pasted: null, uncheckedChars: 0, observed: [], alerts: [], segments, input: null }).change
+  assert.match(make([seg('locked_in', 0, 60, 'ChatGPT', 'thesis feedback'), seg('drifting', 60, 120, 'ChatGPT', 'cheap sneakers')]), /^ChatGPT was part of your work.*cheap sneakers/)
+  assert.equal(make([seg('locked_in', 0, 60, 'Word', 'essay'), seg('drifting', 60, 120, 'YouTube', 'music')]), 'Close YouTube before you start.')
 })

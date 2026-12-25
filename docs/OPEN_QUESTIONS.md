@@ -13,7 +13,7 @@
 |---|---|
 | How long does one frame take on the Envy? | 4b: 31s median warm on the iGPU, 72s on CPU |
 | Is accuracy at least 85%? | Yes for 4b, 20 of 20 on staged screens |
-| Are AI progress claims possible? | No. 4b got 3 of 6 pairs, so Stuck uses an unchanged screen |
+| Are AI progress claims possible? | Not from the model alone (3 of 6 pairs). Comparing on-screen text gets 6 of 6, so code finds the progress and the model words it |
 | Do both native modules work in a packaged build? | Yes |
 | Is head direction at least 80% reliable? | Yes, 28 of 30 |
 | Is 0.6 the right confidence cutoff? | No cutoff. The lowest scores were correct |

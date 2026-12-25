@@ -52,7 +52,10 @@ function ruleNotes(r: Summary): Pick<Summary, 'notes' | 'change'> {
   if (r.stuckEpisodes) notes.push(`Stuck ${r.stuckEpisodes === 1 ? 'once' : `${r.stuckEpisodes} times`}, for ${mins(r.focus.stuckMin)}.`)
   if (!notes.length) notes.push(r.focus.value === null ? 'Not enough of this session could be judged to say more.' : 'No drift or stuck episodes were recorded.')
   const open = r.criteria.find((c) => c.status === 'unverified')
-  const change = r.focus.driftingMin > r.focus.stuckMin && places(r).length ? `Close ${places(r)[0]} before you start.`
+  // An app that was mostly used for the task shouldn't be closed; name the side trip instead.
+  const top = places(r)[0], at = (st: string[]) => r.segments.filter((s) => s.place === top && st.includes(s.state)).reduce((n, s) => n + s.end - s.start, 0)
+  const trip = r.segments.filter((s) => s.place === top && s.state === 'drifting' && s.activity).sort((a, b) => b.end - b.start - (a.end - a.start))[0]?.activity
+  const change = r.focus.driftingMin > r.focus.stuckMin && top ? (at(['locked_in', 'stuck']) >= 15000 ? `${top} was part of your work and also where you drifted${trip ? ` ("${trip}")` : ''}. Keep side questions for a break.` : `Close ${top} before you start.`)
     : r.stuckEpisodes ? 'When the screen has not moved for a few minutes, write down the question you are stuck on.'
     : open ? `Start with "${open.criterion}", which nothing in this session showed as done.`
     : 'Keep the same setup and plan the next task the same way.'

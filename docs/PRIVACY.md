@@ -12,6 +12,8 @@ Only during a session you start. An indicator stays visible throughout. A hotkey
 | Data | Used for | Kept |
 |---|---|---|
 | Image of the active window | Understanding the activity | Dropped after classification. Never written to disk |
+| Text read from that image | Judging the activity, spotting new text | In memory during the session only. Never written to disk |
+| Progress notes and counts of new words | The log of what you worked on | With the session. May quote text from your screen |
 | App name and window title | Context, excluded apps | With the session |
 | Activity label and visible evidence | Timeline | With the session. May quote text from your screen |
 | Key, click, and scroll counts | Working rhythm | Counts only. Never which keys |
@@ -22,7 +24,7 @@ Only during a session you start. An indicator stays visible throughout. A hotkey
 
 | | Local (default) | Your own key | AI off |
 |---|---|---|---|
-| Window image | Ollama on this machine | Your chosen provider | Not sent |
+| Window image, or the text read from it | Ollama on this machine | Your chosen provider | Not sent |
 | Task, criteria, activity labels | Ollama on this machine | Your chosen provider | Not sent |
 | Pasted work | Ollama on this machine | Your chosen provider | Not sent |
 | Webcam video | Never leaves the app | Never leaves the app | Never leaves the app |

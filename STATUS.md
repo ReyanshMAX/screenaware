@@ -1,8 +1,8 @@
 # Status
 
-Updated Dec 25, 12:45am PT. About 37 hours to the GenHacks deadline (Dec 26, 2pm PT).
+Updated Dec 25, 1:10pm PT. About 25 hours to the GenHacks deadline (Dec 26, 2pm PT).
 
-**Installer:** [v0.3.0](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.3.0), public, unsigned.
+**Installer:** [v0.3.0](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.3.0), public, unsigned. The two-speed judging below is on `main` but not in an installer yet.
 
 | Phase | State |
 |---|---|
@@ -19,8 +19,24 @@ Updated Dec 25, 12:45am PT. About 37 hours to the GenHacks deadline (Dec 26, 2pm
 **Paste check, 4b, final design.** False criteria that wrongly passed: 1 of 7 and 2 of 6 on the cases used while tuning, 0 of 6 on new cases written before the final design ran. True criteria missed: 0 of 16. It takes about 5 to 7s per criterion. The receipt shows every quote because some weak ones will get through.
 
 **Known limits**
-- After opening a new window, the state is unknown for about 35 to 40s while the model reads it. Those seconds are labelled afterwards.
+- A new window or new content takes about 5 to 10s to be judged. Those seconds are labelled afterwards. The first one takes longer if the model is still loading.
+- Windows with little text (games, drawings, full-screen video) still use the picture, about 31s.
+- Progress notes are written by a 4b model. The word counts are measured, the wording can be off.
 - SmartScreen has not been tested. The installer is unsigned.
+
+## Fast check (Dec 25)
+
+The app now reads the text on screen instead of sending the picture. Same laptop, 4b, using the app's own code: `node kill-tests/read.mjs <ocr.json>`, then `node kill-tests/fast.mjs <port> <ocr.json> <sets>`.
+
+| Set | Result | Note |
+|---|---|---|
+| The 20 screenshots of test 1a | 20 of 20, median 3.1s, worst 4.3s | 19 of 20 before a fix for Wikipedia's donation banner |
+| 14 screens whose title gives nothing away | 14 of 14, median 2.4s | 13 of 14 on first sight, then used for tuning |
+| 14 more, written after tuning | 13 of 14, median 3.0s | The miss: a capitals set on Quizlet during a Spanish vocabulary task |
+| 10 practice screens | 10 of 10 | Used for tuning |
+| Progress or not, 6 pairs of test 1b | 6 of 6 | By comparing text, no model. Needs 5 or more new words |
+
+All of these are staged or made up. None is a real work session.
 
 ## Kill tests
 
@@ -36,7 +52,7 @@ Measured Dec 24 on the Envy (Core Ultra 7 155U, no discrete GPU), 1280px images,
 
 **8b was cut short.** It was twice as slow, 4b had already passed, and it hung once for 5 minutes and had to be restarted. 1b is therefore only known to fail on 4b, the model we ship.
 
-**Fallbacks taken:** 4b, classify only on change, and no AI progress claims (Stuck uses an unchanged screen).
+**Fallbacks taken:** 4b, classify only on change, and Stuck uses an unchanged screen. Progress notes came back on Dec 25 with code, not the model, deciding what is new.
 
 **Test 1.** Images go in `kill-tests/images/`, which is gitignored. The agent makes these itself: open sample documents, code, and public web pages in separate windows and capture only those windows. Do not capture the user's own windows without asking. Mix writing, code, slides or spreadsheets, research, and distractions, plus a tutorial that is relevant to its task. Label them before running the model. Run both models; report cold and warm times separately, and median and worst. Check whether Ollama is using the GPU with `ollama ps`. These are staged screens, so also check the results against the real 15-minute session in phase 2. This is a small sample, so report counts, not only percentages.
 

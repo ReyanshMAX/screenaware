@@ -95,6 +95,6 @@ New in the last ${Math.max(1, Math.round(c.minutes))} min (text from their scree
 ${c.seen.map((s) => `[${s.how === 'wrote' ? 'They typed' : 'They opened or read'}, ${s.place}]\n${s.text}`).join('\n\n')}
 
 Reply with:
-- latest: what they just did, naming the specific part, idea, function or section from the new text. Past tense, under 15 words. Only what the text shows.
+- latest: what they just did, 6 to 14 words, starting with a past-tense verb such as Wrote, Read, Fixed, Added or Asked. Say what the new text is about, in your own words: its idea, function or section. No quotes, no app names, and only what the text shows.
 - working_on: the part of the task they are on now, under 10 words.`
 }

@@ -53,3 +53,12 @@ Written as work happens, for the Vixentio multi-agent prize. Record who did what
 - The user rejected the receipt idea and, in turn: an up-and-down chart look, a card dashboard, three mockups, a music-app layout and a trail map. Picking colors for Claude (five blues and greys) and naming the closest sketch (an upright bookshelf) is what settled it.
 - The user asked for books that rise under the mouse, a full page per book, shade instead of an orange strip, and no "not judged" time.
 - Testing that last one showed that a page visited briefly could be dropped from the model's queue and never judged. Each window now has its own place in line.
+
+## Dec 25, two speeds
+- The user said the app classified the site more than it understood the work, and suggested a fast decision model like Jev plus a slower 8b model keeping track of progress.
+- Jev is hosted only. Tried three local decision models through Ollama's `/v1/systemone`: no faster here, more mistakes. The real cost was the picture. Reading the text first cut a check from 31s to 3s on the model already shipped.
+- Told the task first, 4b described a Discord bot as a "CSV parser bug fix". It now describes the screen before hearing the task.
+- Feeding the slow check's notes to the fast one looked sensible and made it worse. Left out.
+- Claude first thought 4b and 8b evicted each other. They fit, but leave almost no memory. That is why 8b is a setting.
+- The first staged run quietly used the user's own Ollama, because ours took over 20s to start. The limit is now 45s.
+- In a staged session, one ChatGPT tab went from the essay to shoe shopping with the same title. The app called it drifting 6s later and alerted at 87s.

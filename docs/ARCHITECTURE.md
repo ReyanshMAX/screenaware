@@ -1,6 +1,6 @@
 # Architecture
 
-Matches the code as of Dec 24. Constants are starting values except where kill-test numbers are quoted.
+Matches the code as of Dec 25. Constants are starting values except where kill-test numbers are quoted.
 
 ## Processes
 - **Main:** session state, capture, window polling, input counts, scoring, AI calls, storage, tray.
@@ -22,9 +22,18 @@ Every second, check the active window (app, title, bounds) and idle time. Then:
 
 Frames stay in memory and are never written to disk.
 
-The app looks every 10s but only asks the model on a new window (after 3s, so alt-tabbing doesn't flood it) or when the same window has visibly changed and 45s have passed. Only one classification runs at a time. Up to four frames wait, one per window: a newer frame of the same window replaces the older one, and the window in front goes first. They wait in memory only. A frame takes about 31s on the iGPU, so: a verdict is reused for 5 minutes if the user returns to the same window, and when an off-task verdict arrives, the time spent waiting for it (up to 60s) is credited to the off-track score. The credit can't fire an alert by itself, and is skipped if the user has already left that window.
+On the picture path, the app looks every 10s but only asks the model on a new window (after 3s, so alt-tabbing doesn't flood it) or when the same window has visibly changed and 45s have passed. Only one classification runs at a time. Up to four frames wait, one per window: a newer frame of the same window replaces the older one, and the window in front goes first. They wait in memory only. A frame takes about 31s on the iGPU, so: a verdict is reused for 5 minutes if the user returns to the same window, and when an off-task verdict arrives, the time spent waiting for it (up to 60s) is credited to the off-track score. The credit can't fire an alert by itself, and is skipped if the user has already left that window.
 
-The HUD uses `setContentProtection(true)` so it doesn't appear in captures. That may also hide it from recording software, so add a dev switch for filming the demo.
+The HUD uses `setContentProtection(true)` so it doesn't appear in captures. That may also hide it from recording software, so there is a setting for filming. With it on, the HUD is painted out of the captured image before it is read.
+
+## Two speeds (local AI)
+**Fast check, about 3s.** Every 4s the app reads the text in the active window with Windows' built-in text recognition (`Windows.Media.Ocr`, about 0.2s, through a small PowerShell helper fed over stdin). If less than 60% of the wording matches content already judged in that window, it is new content and gets judged, even when the window title has not changed. The model answers two short questions: what is this about, then, once told the task, could it be part of it. The gap between checks of one window grows from 8s to 30s while the answer stays the same. Until new content is judged, the window's last answer is shown as a guess and corrected afterwards.
+
+**Slow check, once a minute.** Code finds the text that was never on screen before in the session (runs of three words) and calls it written if there were at least two key presses per new word, otherwise read. The model only describes that text. Nothing new means no model call. It is cancelled if the fast check needs the model, at most twice in a row. Its notes come only from on-task screens and are never fed back into the fast check.
+
+**Picture path, about 31s.** Used when a window has too little text to judge (games, drawings), when text recognition fails three times in a row, and always with your own key. That is the classification below.
+
+Both checks use one model. The slow check can use another, set in Settings. With 4b loaded the test laptop had 8.8 GB free; with 4b and 8b it had 0.6 GB.
 
 ## Classification
 Sent: the cropped frame, task, criteria, last activity label, elapsed time, and whether the app measured a visible change.
@@ -72,7 +81,7 @@ Head away plus idle fires at 215s. Off task plus head away fires at 61s.
 | Consuming or other | 0.4 | 538s |
 
 - A vision result applies only to the window it was made on, for at most 3 minutes unless the picture is unchanged. Then it counts as unknown.
-- On-task evidence removes the vision drive and halves the off-track score. Progress halves the stuck score, and so does moving to another window.
+- Going back on task removes the vision drive, and after 10s halves the off-track score, once per detour. Progress halves the stuck score, and so does moving to another window.
 - `unclear`, private, break, and Away add nothing.
 - Slow typing adds nothing. Bursts and pauses are shown as context.
 - Each alert stores the signals that caused it, and the UI shows them.
@@ -119,7 +128,7 @@ A real quote doesn't prove the criterion is met; it only rules out invented evid
 | `observations` | time, app, title, result, latency |
 | `signals` | per-interval input counts, idle, face and head direction |
 | `segments` | the state timeline |
-| `events` | alerts with causes, breaks, switches, private intervals |
+| `events` | progress notes, alerts with causes, breaks, switches, private intervals |
 | `receipts` | scores with inputs, criteria results, quotes, word counts |
 
 Pasted text is dropped after checking. Only counts and quotes are kept.
