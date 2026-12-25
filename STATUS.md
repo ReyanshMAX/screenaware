@@ -1,20 +1,26 @@
 # Status
 
-Updated Dec 24, 5:15pm PT. About 45 hours to the GenHacks deadline (Dec 26, 2pm PT), with roughly 15 hours of build time.
+Updated Dec 24, 6:55pm PT. About 43 hours to the GenHacks deadline (Dec 26, 2pm PT).
 
-**Works:** nothing yet. Specification only.
-**Next:** kill tests, on the Windows laptop.
-**Known bugs:** none, no code.
+**Works:** contract, session loop, scoring, alerts, HUD, tray, receipt, settings. An Off-mode session ran end to end on staged images, with a correct drift alert at 88s.
+**Not yet tested:** a full session with local AI, BYOK, the webcam, live capture of a real session, the installer.
+**Next:** paste check and a full local-AI session on 4b, then the user's webcam trial and a real 15-minute session.
 
 ## Kill tests
 
 | Test | Pass | Result |
 |---|---|---|
-| 1a. On/off-task accuracy, 20 screenshots | 85% (17 of 20) | Not run |
-| 1b. Progress or no progress, 6 before/after pairs | 5 of 6 | Not run |
-| 1c. Time per frame, warm | 20s or less | Not run |
-| 2. `uiohook-napi` and `get-windows` in a packaged build | Both work | Not run |
-| 3. Face and head direction, 10 each of read, look away, leave | 80% | Not run |
+| 1a. On/off-task accuracy, 20 screenshots | 85% (17 of 20) | **Pass on 4b: 20 of 20** (10 on, 10 off, none unclear). 8b stopped early at 10 of 10, on-task images only, so no 8b result |
+| 1b. Progress or no progress, 6 before/after pairs | 5 of 6 | **Fail on 4b: 3 of 6.** It claimed progress every time. 8b not run |
+| 1c. Time per frame, warm | 20s or less | **Fail.** 4b on the iGPU: median 30.8s, worst 34.0s, cold 45.9s. 8b: median about 60s, worst 76s, cold 93.5s |
+| 2. `uiohook-napi` and `get-windows` in a packaged build | Both work | **Pass.** 5 of 5 synthetic keys counted, active window and pixel crop correct at 150% scaling, `node:sqlite` works |
+| 3. Face and head direction, 10 each of read, look away, leave | 80% | Not run, needs the user at the webcam |
+
+Measured Dec 24 on the Envy (Core Ultra 7 155U, no discrete GPU), 1280px images, one prompt for accuracy and timing, other apps open. On CPU, 4b took 72s a frame, so the app starts Ollama with the integrated GPU enabled.
+
+**8b was cut short.** It was twice as slow, 4b had already passed, and it hung once for 5 minutes and had to be restarted. 1b is therefore only known to fail on 4b, the model we ship.
+
+**Fallbacks taken:** 4b, classify only on change, and no AI progress claims (Stuck uses an unchanged screen).
 
 **Test 1.** Images go in `kill-tests/images/`, which is gitignored. The agent makes these itself: open sample documents, code, and public web pages in separate windows and capture only those windows. Do not capture the user's own windows without asking. Mix writing, code, slides or spreadsheets, research, and distractions, plus a tutorial that is relevant to its task. Label them before running the model. Run both models; report cold and warm times separately, and median and worst. Check whether Ollama is using the GPU with `ollama ps`. These are staged screens, so also check the results against the real 15-minute session in phase 2. This is a small sample, so report counts, not only percentages.
 

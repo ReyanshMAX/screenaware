@@ -1,7 +1,8 @@
 appId: app.workreceipt.desktop
+electronLanguages: [en-US]
 productName: WorkReceipt
 directories: { output: release }
-files: ["out/**", "package.json"]
+files: ["out/**", "package.json", "!node_modules/uiohook-napi/{libuiohook,src}/**", "!**/prebuilds/{darwin,linux}*/**", "!**/lib/binding/*darwin*/**"]
 # Both native modules ship N-API prebuilds, which are ABI-stable. Nothing to compile.
 npmRebuild: false
 asarUnpack: ["**/*.node", "node_modules/get-windows/**", "node_modules/uiohook-napi/**"]
