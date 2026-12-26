@@ -2,7 +2,7 @@
 
 Updated Dec 25, 8pm PT. About 18 hours to the GenHacks deadline (Dec 26, 2pm PT).
 
-**Installer:** [v0.4.1](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.4.1), public, unsigned, with two-speed judging and the webcam fix. Checked before release: the installer holds exactly the tested files, an upgrade from 0.4.0 replaces it (under a throwaway app ID, not on the user's copy), a session from an old version opens, the packaged self-test passes, and looking away alerts at about 30s on the packaged code with scripted head angles.
+**Installer:** [v0.4.2](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.4.2), public, unsigned, with interruptible checks. The packaged files were tested; the upgrade itself was last tested for 0.4.1 and the installer setup has not changed. Checked for 0.4.1: the installer holds exactly the tested files, an upgrade from 0.4.0 replaces it (under a throwaway app ID, not on the user's copy), a session from an old version opens, the packaged self-test passes, and looking away alerts at about 30s on the packaged code with scripted head angles.
 
 | Phase | State |
 |---|---|
@@ -23,6 +23,14 @@ Updated Dec 25, 8pm PT. About 18 hours to the GenHacks deadline (Dec 26, 2pm PT)
 - Windows with little text (games, drawings, full-screen video) still use the picture, about 31s.
 - Progress notes are written by a 4b model. The word counts are measured, the wording can be off.
 - SmartScreen has not been tested. The installer is unsigned.
+
+## Faster checks (Dec 26, in 0.4.2)
+
+Shorter prompts and interruptible checks. Same screens as below: 20 of 20, 14 of 14, 13 of 14 (a USACO problem about cows, called off task for USACO practice), 8 of 8, medians 2.6 to 3.7s. These sets have been looked at before, so they are not fresh, but the new wording was tuned on the practice screens only.
+
+`node tests/tools/burst.mjs <port> <textless image>`: quick switches with a picture check running. The window landed on was judged in 4 to 6s, and in 11s in one run when the laptop was slow. 0.4.1 took 6s in the same test, warm.
+
+**The graphics chip is shared.** With Atlas and an automated Chrome using about 95% of it, the old check took 7 to 12s with nothing queued, against 2 to 4s on an idle chip.
 
 ## Fast check (Dec 25)
 

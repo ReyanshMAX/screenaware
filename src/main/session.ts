@@ -12,7 +12,7 @@ import { Facing, LOOK_GRACE, type Face } from '../shared/facing'
 import { alertText, isEditor, placeName, windowKey } from '../shared/labels'
 import { framePrompt, type Classification, type FrameContext } from '../shared/prompt'
 import { gist, overlap, sameContent, Seen, wrote } from '../shared/progress'
-import { digest, readable, type Line } from '../shared/screen-text'
+import { digest, readable, SENT, type Line } from '../shared/screen-text'
 import { isAway, ScoreEngine, VISION_HOLD } from '../shared/scoring'
 import { LOOKING, PAGE, Timeline } from '../shared/timeline'
 import type { Alert, AlertAction, Contract, LiveStatus, Observation, State, Step, Vision } from '../shared/types'
@@ -21,13 +21,13 @@ export const T = {
   /** When the model has to see the picture: about 31s a look, so only now and then. */
   slow: { settle: 3000, every: 10000, between: 45000 }, cacheFor: 300000,
   /** When it reads text: about 3s a look. The wait between checks of one window grows while the answer stays the same. */
-  fast: { settle: 1200, every: 4000, between: [8000, 8000, 15000, 30000] },
+  fast: { settle: 800, every: 4000, between: [8000, 8000, 15000, 30000] },
   /** How long an on-task spell must last before it eases the drift score, so one odd answer can't wipe it. */
   settleBack: 10000,
   trackEvery: 60000, typedALot: 30,
   /** Share of the 128x80 signature that must move. A caret or a clock stays well below it. */
   moved: 0.0015,
-  staleForStuck: 20000, maxSide: 1280, maxWaiting: 4,
+  staleForStuck: 20000, maxSide: 1280, maxWaiting: 8,
   ignoredBeforeQuiet: 3, quiet: 600000, snooze: 300000
 }
 
@@ -73,6 +73,7 @@ export class Session extends EventEmitter {
   private judged = new Map<string, { t: number; sig: Uint8Array }>()
   private overrides = new Set<string>()
   private running: Frame | null = null
+  private stopRunning: AbortController | null = null
   /** At most one frame per window, so a short visit still gets judged after the user moves on. */
   private waiting = new Map<string, Frame>()
   private reader = new ScreenReader()
@@ -147,6 +148,7 @@ export class Session extends EventEmitter {
     this.priv.stop()
     this.reader.stop()
     this.tracking?.abort()
+    this.stopRunning?.abort()
     this.pages.clear(); this.drafts.clear(); this.fresh = []; this.seen = new Seen(); this.page = null
     this.waiting.clear()
     this.preview = null
@@ -366,7 +368,7 @@ export class Session extends EventEmitter {
     if (last && now - last.t < T.fast.between[Math.min(last.streak, 3)]!) return
     p.asked = true
     this.pace.set(this.base, { t: now, streak: last?.streak ?? 0, vision: last?.vision ?? 'none' })
-    this.submit({ win: p.win, base: this.base, key: p.key, img: null, text: p.text, sig, t: now, since: p.since, changed: true })
+    this.submit({ win: p.win, base: this.base, key: p.key, img: null, text: digest(p.lines, SENT), sig, t: now, since: p.since, changed: true })
   }
 
   private pageOf(f: Frame): Page | undefined { return this.pages.get(f.base)?.find((p) => p.key === f.key) }
@@ -451,23 +453,41 @@ export class Session extends EventEmitter {
         this.waiting.delete(old.key)
         if (p) p.asked = false
       }
+      // What you are looking at now comes first. A check of something you already left stops and goes back in line.
+      // Only with a local model: with your own key, a cancelled request has already been sent and paid for.
+      if (this.contract.mode === 'local' && f.key === this.key && this.running.key !== f.key) this.stopRunning?.abort()
       return
     }
-    // The log can wait, but not forever: after giving way twice it gets to finish.
-    if (this.tracking && !this.tracking.signal.aborted && this.cutShort < 2) { this.cutShort++; this.tracking.abort() }
+    // The log always gives way to something new on screen. To a recheck only twice, or it would never finish.
+    const fresh = this.verdict?.key !== f.key && this.guess === null
+    if (this.tracking && !this.tracking.signal.aborted && (fresh || this.cutShort < 2)) { this.cutShort++; this.tracking.abort() }
     void this.classify(f)
   }
 
   private async classify(f: Frame): Promise<void> {
     this.running = f
+    const stop = this.stopRunning = new AbortController()
     this.judged.set(f.key, { t: f.t, sig: f.sig })
     const obs: Observation = { t: f.t, app: f.win.app, title: f.win.title, latencyMs: 0, result: null }
     const task = this.contract.task
     try {
-      obs.result = f.img ? await this.provider!.classifyFrame(this.context(f), this.shrink(f.img)) : await this.provider!.glance(task, { app: f.win.app, title: f.win.title, text: f.text })
+      obs.result = f.img ? await this.provider!.classifyFrame(this.context(f), this.shrink(f.img), stop.signal) : await this.provider!.glance(task, { app: f.win.app, title: f.win.title, text: f.text }, stop.signal)
       if (!f.img) obs.result.mode = this.making(f.base, f.win) ? 'producing' : 'consuming'
       this.aiError = null
     } catch (e) {
+      if (stop.signal.aborted) {
+        this.running = null
+        if (this.over) return
+        // Newer content of the same window may already be waiting under its own key, so nothing is lost by putting this at the back.
+        if (task === this.contract.task && this.waiting.size < T.maxWaiting) this.waiting = new Map<string, Frame>([[f.key, f], ...this.waiting])
+        else {
+          this.judged.delete(f.key)
+          const p = this.pageOf(f)
+          if (p) p.asked = false
+        }
+        this.next()
+        return
+      }
       this.aiError = e instanceof Error ? e.message : String(e)
       obs.note = `unclear: ${this.aiError}`
       this.judged.delete(f.key)
@@ -485,9 +505,9 @@ export class Session extends EventEmitter {
     this.next()
   }
 
-  /** The window in front first, then the most recent of the others. Nothing is judged during a break. */
+  /** The window in front first, then the most recent of the others, with slow picture checks last. Nothing is judged during a break. */
   private next(): void {
-    const f = this.waiting.get(this.key) ?? [...this.waiting.values()].at(-1)
+    const all = [...this.waiting.values()], f = this.waiting.get(this.key) ?? all.filter((x) => !x.img).at(-1) ?? all.at(-1)
     if (!f || this.running || this.paused || !this.provider) return
     this.waiting.delete(f.key)
     void this.classify(f)

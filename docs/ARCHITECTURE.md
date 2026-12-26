@@ -29,6 +29,10 @@ The HUD uses `setContentProtection(true)` so it doesn't appear in captures. That
 ## Two speeds (local AI)
 **Fast check, about 3s.** Every 4s the app reads the text in the active window with Windows' built-in text recognition (`Windows.Media.Ocr`, about 0.2s, through a small PowerShell helper fed over stdin). If less than 60% of the wording matches content already judged in that window, or 12 or more different words are new, it is new content and gets judged, even when the window title has not changed. The second rule matters for chat apps: with a full sidebar, two unrelated chats looked 81% alike. The model answers two short questions: what is this about, then, once told the task, could it be part of it. The gap between checks of one window grows from 8s to 30s while the answer stays the same. Until new content is judged, the window's last answer is shown as a guess and corrected afterwards.
 
+The model gets the 700 most telling characters. Both prompts start with their fixed part, so the runner reuses it, and the yes or no question sees only the description. Wikipedia's donation appeal is cut out first.
+
+**What is in front goes first (local mode).** New content in the window you are looking at stops any check of something you left, and the slow check too. A stopped check goes back in line, up to 8 waiting, pictures last. With your own key nothing is cancelled, since a sent request is already paid for.
+
 **Slow check, once a minute.** Code finds the text that was never on screen before in the session (runs of three words) and calls it written if there were at least two key presses per new word, otherwise read. The model only describes that text. Nothing new means no model call. It is cancelled if the fast check needs the model, at most twice in a row. Its notes come only from on-task screens and are never fed back into the fast check.
 
 **Picture path, about 31s.** Used when a window has too little text to judge (games, drawings), when text recognition fails three times in a row, and always with your own key. That is the classification below.

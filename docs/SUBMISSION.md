@@ -28,7 +28,7 @@ Stock Ollama ignores Intel integrated GPUs. Turning that on took a frame from 72
 ## What does not work well
 - A new window takes about 5 to 10s to be judged. Windows with almost no text still need the picture, about 31s.
 - The model could not judge progress (3 of 6 test pairs). So code finds the text that is new, and the model only describes it. Stuck still means the screen has not changed.
-- Accuracy was 19 of 20, on screens we staged. It called a Calvin cycle article off task for a photosynthesis deck. Real use will be messier.
+- Accuracy was 55 of 56, on screens we staged and had used to check earlier versions. It called a USACO problem about cows off task for someone practicing for USACO. Real use will be messier.
 - The paste check can still accept a weak quote. That is why each quote is shown.
 - Tested on one laptop.
 
@@ -43,7 +43,7 @@ Turn on "Show the status window in screen recordings" in Settings first. Label a
 | Claim | Test |
 |---|---|
 | 20 of 20, 31s, 72s on CPU, 3 of 6 pairs | Kill test 1, STATUS.md |
-| About 3s, 19 of 20, same-title screens | Fast check, STATUS.md |
+| About 3s, 55 of 56, same-title screens | Faster checks, STATUS.md |
 | Same tab, new subject noticed on a real window | `node tests/tools/real.mjs` |
 | Nothing sent before approval, key not on disk in plain text, no images on disk (BYOK) | `node tests/tools/byok.mjs approve` and `decline` |
 | App windows cannot reach the network | `node tests/tools/lockdown.mjs` |

@@ -5,8 +5,6 @@ import type { CriterionResult } from '../shared/types.ts'
 type Schema = Record<string, unknown>
 export interface Ask {
   prompt: string; schema?: Schema; image?: Buffer; maxTokens: number; timeoutMs: number
-  /** A second question after the model's own reply. The runner reuses everything before it. */
-  then?: { reply: string; prompt: string }
   signal?: AbortSignal
 }
 export type Transport = (a: Ask) => Promise<string>
@@ -18,7 +16,7 @@ export function ollamaTransport(url: string, model: string): Transport {
       body: JSON.stringify({
         model, stream: false, ...(a.schema ? { format: a.schema } : {}), keep_alive: '10m',
         options: { temperature: 0, num_ctx: 8192, num_predict: a.maxTokens },
-        messages: [{ role: 'user', content: a.prompt, ...(a.image ? { images: [a.image.toString('base64')] } : {}) }, ...(a.then ? [{ role: 'assistant', content: a.then.reply }, { role: 'user', content: a.then.prompt }] : [])]
+        messages: [{ role: 'user', content: a.prompt, ...(a.image ? { images: [a.image.toString('base64')] } : {}) }]
       })
     })
     if (!r.ok) throw new Error(`Ollama returned ${r.status}`)
@@ -96,18 +94,18 @@ export class Provider {
     throw err
   }
 
-  classifyFrame(c: FrameContext, image: Buffer): Promise<Classification> {
-    return this.ask({ prompt: framePrompt(c), schema: FRAME_SCHEMA as unknown as Schema, image, maxTokens: 220, timeoutMs: FRAME_TIMEOUT }, parseClassification)
+  classifyFrame(c: FrameContext, image: Buffer, signal?: AbortSignal): Promise<Classification> {
+    return this.ask({ prompt: framePrompt(c), schema: FRAME_SCHEMA as unknown as Schema, image, maxTokens: 220, timeoutMs: FRAME_TIMEOUT, ...(signal ? { signal } : {}) }, parseClassification)
   }
 
   /** Loads the model, so the first window isn't kept waiting for it. */
   async warm(): Promise<void> { await this.send({ prompt: 'Reply with ok.', maxTokens: 1, timeoutMs: 120000 }).catch(() => {}) }
 
   /** The fast check: what is this, then does it belong to the task? */
-  async glance(task: string, s: ScreenText): Promise<Classification> {
-    const prompt = describePrompt(s)
-    const reply = await this.ask({ prompt, maxTokens: 24, timeoutMs: 90000 }, (raw) => raw.trim() || null)
-    const on = await this.ask({ prompt, then: { reply, prompt: judgePrompt(task) }, maxTokens: 3, timeoutMs: 60000 }, (raw) => /^\W*(yes|no)\b/i.exec(raw)?.[1]?.toLowerCase() ?? null)
+  async glance(task: string, s: ScreenText, signal?: AbortSignal): Promise<Classification> {
+    const cut = signal ? { signal } : {}
+    const reply = await this.ask({ prompt: describePrompt(s), maxTokens: 20, timeoutMs: 90000, ...cut }, (raw) => raw.trim() || null)
+    const on = await this.ask({ prompt: judgePrompt(task, reply), maxTokens: 3, timeoutMs: 60000, ...cut }, (raw) => /^\W*(yes|no)\b/i.exec(raw)?.[1]?.toLowerCase() ?? null)
     return { state: on === 'yes' ? 'on_task' : 'off_task', mode: 'other', activity: str(reply, 80).replace(/^["'“]+|["'”.]+$/g, '') }
   }
 

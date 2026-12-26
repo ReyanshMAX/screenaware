@@ -73,3 +73,8 @@ Written as work happens, for the Vixentio multi-agent prize. Record who did what
 - Claude's upgrade test removed the user's installed copy. The throwaway uninstaller could not see its own registry entry (the app Claude runs in has a private registry view), so it fell back to the default folder, `Programs\screenaware`. Session data was not touched. Checked that 0.4.1 installs normally over the missing copy.
 - Rule from now on: never run a test uninstaller on this machine. Delete the test folder and registry keys by name.
 - Published v0.4.1.
+
+## Dec 26, faster checks
+- The user said Qwen was slow and asked for switches to jump the queue. Two causes: checks waited behind windows already left, and other programs were using about 95% of the graphics chip.
+- Made local checks interruptible and halved what each one reads. A cold test run exposed a bug in the change: with the line full, an interrupted check was dropped. The line is now 8 long.
+- Published v0.4.2.

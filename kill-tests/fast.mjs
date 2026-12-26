@@ -1,7 +1,7 @@
 // The fast on-task check, using the app's own code. node kill-tests/fast.mjs <port> <ocr.json> <set...>
 // ocr.json maps an image name to the text lines Windows read from it. Build it with kill-tests/read.mjs.
 import { readFileSync } from 'node:fs'
-import { digest, parseLines } from '../src/shared/screen-text.ts'
+import { digest, parseLines, SENT } from '../src/shared/screen-text.ts'
 import { ollamaTransport, Provider } from '../src/main/provider.ts'
 const [, , port, ocrFile, ...sets] = process.argv
 const dir = import.meta.dirname, json = (f) => JSON.parse(readFileSync(f, 'utf8'))
@@ -13,7 +13,7 @@ for (const spec of sets) {
   const sec = [], wrong = []
   for (const [name, task, label, src] of rows) {
     // Text-only cases carry their own window and words.
-    const [app, title] = titles[name] ?? src, text = titles[name] ? digest(parseLines(ocr[name])) : src[2]
+    const [app, title] = titles[name] ?? src, text = titles[name] ? digest(parseLines(ocr[name]), SENT) : src[2]
     const t0 = performance.now(), r = await p.glance(cases.tasks[task]?.[0] ?? task, { app, title, text })
     sec.push((performance.now() - t0) / 1000)
     if (r.state !== label) wrong.push(name)

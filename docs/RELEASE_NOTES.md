@@ -2,7 +2,7 @@ screenaware for Windows 10 and 11 (x64).
 
 You set a task, work, and get told when you are off track or stuck. At the end you paste your work and see it checked against your own definition of done.
 
-**Install:** download `screenaware-Setup-0.4.1.exe` and run it. The installer is not signed, so Windows may warn you about an unknown publisher.
+**Install:** download `screenaware-Setup-0.4.2.exe` and run it. The installer is not signed, so Windows may warn you about an unknown publisher.
 
 **AI off** needs nothing else. You mark which apps are part of your task.
 
@@ -14,13 +14,18 @@ ollama pull qwen3-vl:4b-instruct
 
 **Known limits**
 - On the one laptop tested (Core Ultra 7 155U, no graphics card), a new window is usually judged within 5 to 10 seconds. The first one after the model loads takes longer. Windows with little text, such as games, take about 30 seconds.
-- Correct on 19 of 20 test screens, and on 26 of 28 harder ones at first sight. All of them were staged, so expect mistakes in real use, and use "Part of my task" when it is wrong.
+- Correct on 55 of 56 test screens. All of them were staged, and most had been used to check earlier versions, so expect mistakes in real use, and use "Part of my task" when it is wrong.
 - Progress notes are written by a small model and can be worded wrongly. They never affect your scores.
 - With your own API key, the app still judges pictures and writes no progress notes.
 - "Stuck" means nothing on screen has moved. It does not judge progress.
 - The webcam follows your head, not your eyes. Looking at a phone without turning your head is not noticed.
 - The paste check can accept a weak quote. Each quote is shown so you can judge.
 - The session history is stored unencrypted on your PC until you delete it.
+
+**New in 0.4.2**
+- Switching to another app or tab now interrupts any other check, so what you are looking at is judged first.
+- Each check reads about half as much, so it finishes sooner.
+- Local AI shares the graphics chip. Browsers playing video or animation can slow it down a lot.
 
 **New in 0.4.1**
 - Fixed: with the webcam on, looking away did nothing. It now shows as Drifting after a few seconds and alerts at about 30 seconds, also when you turn so far that your face is hidden.
