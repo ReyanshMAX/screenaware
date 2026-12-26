@@ -16,7 +16,7 @@ const check = (n, ok) => { console.log(ok ? 'ok   ' : 'FAIL ', n); if (!ok) bad+
 try {
   const p = await page('index.html'); await sleep(500)
   await p.ev(`window.wr.start({task:'Write an essay on the causes of the French Revolution',criteria:[],plannedMin:5,mode:'local',webcam:false,paper:false,marks:{}})`)
-  await sleep(1500)
+  await sleep(4000)
   const py = `import win32gui,win32process
 def cb(h,_):
     if win32process.GetWindowThreadProcessId(h)[1]==${app.pid} and win32gui.IsWindowVisible(h):
