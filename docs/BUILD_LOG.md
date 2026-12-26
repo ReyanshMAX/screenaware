@@ -83,3 +83,4 @@ Written as work happens, for the Vixentio multi-agent prize. Record who did what
 - The user asked for drift alerts after 15s of continued behaviour instead of 90 or 30.
 - Raising the numbers alone was not enough: quick glances would have added up, and the 2-minute silence after an alert would have hidden the next detour. Ten seconds back at work now ends a detour and clears both.
 - Took idle time out of the off-track score. It could never alert alone, but it would have made some alerts come early.
+- Published v0.4.3.

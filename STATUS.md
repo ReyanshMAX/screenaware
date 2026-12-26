@@ -1,8 +1,8 @@
 # Status
 
-Updated Dec 25, 8pm PT. About 18 hours to the GenHacks deadline (Dec 26, 2pm PT).
+Updated Dec 26, 1pm PT. About an hour to the GenHacks deadline (Dec 26, 2pm PT).
 
-**Installer:** [v0.4.2](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.4.2), public, unsigned, with interruptible checks. The packaged files were tested; the upgrade itself was last tested for 0.4.1 and the installer setup has not changed. Checked for 0.4.1: the installer holds exactly the tested files, an upgrade from 0.4.0 replaces it (under a throwaway app ID, not on the user's copy), a session from an old version opens, the packaged self-test passes, and looking away alerts at about 30s on the packaged code with scripted head angles.
+**Installer:** [v0.4.3](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.4.3), public, unsigned, with 15-second alerts. The packaged files passed the self-test and the head-angle checks; the upgrade itself was last tested for 0.4.1 and the installer setup has not changed. Checked for 0.4.1: the installer holds exactly the tested files, an upgrade from 0.4.0 replaces it (under a throwaway app ID, not on the user's copy), a session from an old version opens, the packaged self-test passes, and looking away alerts at about 30s on the packaged code with scripted head angles.
 
 | Phase | State |
 |---|---|
@@ -24,7 +24,7 @@ Updated Dec 25, 8pm PT. About 18 hours to the GenHacks deadline (Dec 26, 2pm PT)
 - Progress notes are written by a 4b model. The word counts are measured, the wording can be off.
 - SmartScreen has not been tested. The installer is unsigned.
 
-## 15-second alerts (Dec 26, for 0.4.3, not published yet)
+## 15-second alerts (Dec 26, in 0.4.3)
 
 Off-task screens and looking away both alert after 15s. In the real app with staged windows: 14s after each of two switches with local AI, 14s with AI off, 15 to 16s with scripted head angles. The user's recorded webcam trials, replayed: 20 of 20 looking away or gone alert at 15 to 16s, 0 of 10 while reading. A page the model gets wrong now interrupts after 15s too. Not tried in a real session.
 
