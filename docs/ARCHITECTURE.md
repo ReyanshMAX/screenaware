@@ -68,10 +68,10 @@ A steady drive settles at `drive * tau`. If that is under 100, it never fires on
 | Signal | Drive/s | Alone |
 |---|---|---|
 | Vision says off task | 1.6 | fires at 88s |
-| Head turned away | 0.5 | never |
+| Not facing the screen (webcam), after 5s | 4.4 | 25s, so about 30s after turning |
 | No input for 30s and screen unchanged | 0.5 | never |
 
-Head away plus idle fires at 215s. Off task plus head away fires at 61s.
+Off task and not facing the screen do not add up; the stronger one counts.
 
 **Stuck, tau = 300s.** In local mode, producing means the window is an editor (by app name or web title) or has had 30 or more key presses. Builds only while on task and the screen has not moved for 20s. Progress means the picture changed by at least 0.15% of a 128x80 grey signature. Measured: one added sentence is 0.5%, an identical document 0%. Moving the cursor in VS Code is 5% because it highlights the whole line, so Stuck means nothing on screen has moved, cursor included. Someone clicking around while stuck will not trigger it.
 
@@ -86,14 +86,22 @@ Head away plus idle fires at 215s. Off task plus head away fires at 61s.
 - Slow typing adds nothing. Bursts and pauses are shown as context.
 - Each alert stores the signals that caused it, and the UI shows them.
 
-**States, in priority order:** Private or Break; Away (no face and idle 2 min, or with no webcam, idle 5 min and screen unchanged); Stuck first if the screen is on task and the head is not turned away; Drifting (off-track score at least 50, or refractory with off-task still true); Stuck (same rule on the stuck score); Locked In (recent on-task evidence); otherwise Unscored.
+**States, in priority order:** Private or Break; Away (no face and idle 2 min, or with no webcam, idle 5 min and screen unchanged); Drifting if not facing the screen for 5s; Stuck first if the screen is on task; Drifting (off-track score at least 50, or refractory with off-task still true); Stuck (same rule on the stuck score); Locked In (recent on-task evidence); otherwise Unscored.
 
 The vision delay counts: an alert can only fire after a frame has been classified, so real alert time is the table value plus capture and model latency.
 
 **Off mode:** the user marks apps as on-task or off-task for the session. That mark replaces the vision signal. Unchanged screen in an on-task app drives Stuck at 0.4/s. No activity labels.
 
 ## Webcam
-Presence and head direction only. Calibration records looking at the screen and, in paper mode, looking at notes; both then count as attentive. It cannot tell notes from a phone in a lap, and the UI says so. Without a webcam these signals are absent, not treated as negative.
+Presence and head direction only, from MediaPipe's face landmark model (a head angle, not a classifier). Eyes are not tracked, so glancing away without turning the head is not seen. The webcam window sends `{present, yaw, pitch, t}` twice a second; `src/shared/facing.ts` decides.
+
+- The first 20 readings with a face set "straight ahead". Beyond 20 degrees sideways or 15 up or down is turned away. Paper mode also accepts looking down.
+- A lost face counts as looking away too, because turning far enough hides it, but only while nothing is touched. After 2 minutes it becomes Away and those minutes are relabelled.
+- 5s of grace, then Drifting ("Away from the screen"). It drives the off-track score at 4.4/s, so the alert comes about 30s after turning. With an off-task screen the stronger of the two drives counts, not both.
+- Typing while turned is work. After 20s of it, or when the user says "I was working", that pose is accepted for the session.
+- The status window and the session page show what the camera sees.
+
+It cannot tell notes from a phone in a lap, and the UI says so. Without a webcam these signals are absent, not treated as negative.
 
 ## Input
 `uiohook-napi` handlers increment counters and discard the event. No key code is stored, logged, or sent over IPC. If the hook fails: idle time and active window only.

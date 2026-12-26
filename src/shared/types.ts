@@ -1,3 +1,4 @@
+import type { FacingView } from './facing.ts'
 import type { Classification } from './prompt.ts'
 
 export type AiMode = 'local' | 'byok' | 'off'
@@ -28,6 +29,8 @@ export interface Alert {
   /** Position in a run of alerts the user did not act on, from 1. */
   streak: number
   response?: AlertAction | 'returned'
+  /** Fired because the person was not facing the screen, whatever was on it. */
+  head?: boolean
 }
 
 export type AlertAction = 'back' | 'break' | 'switch' | 'snooze' | 'part_of_task'
@@ -76,6 +79,8 @@ export interface LiveStatus {
   /** The private-window check failed, so only titles are used. */
   titlesOnly: boolean
   webcam: 'off' | 'starting' | 'on' | 'failed'
+  /** What the webcam makes of you right now. Null without one. */
+  facing: FacingView | null
   segments: Segment[]
   /** The part of the task being worked on, from the slow check. */
   workingOn: string

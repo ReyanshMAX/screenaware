@@ -8,7 +8,7 @@ Updated Dec 25, 4:35pm PT. About 21 hours to the GenHacks deadline (Dec 26, 2pm 
 |---|---|
 | 1. Kill tests | Done |
 | 2. Capture, classification, timeline | Works on staged screenshots. **The real 15-minute session has not happened** |
-| 3. Contract, scores, alerts, webcam | On staged screenshots with local AI, drift fired 87s after the switch and stuck after about 4 minutes of no movement. Webcam trial passed, but not yet used in a full session |
+| 3. Contract, scores, alerts, webcam | On staged screenshots with local AI, drift fired 87s after the switch and stuck after about 4 minutes of no movement. Webcam: fixed Dec 25 after it stayed silent in the user's first real session with it; on `main`, not in an installer yet, and not yet retried by the user |
 | 4. Session page and paste check | Done. A false criterion came back unverified |
 | 5. Off mode, BYOK, privacy screen | Off mode ran a full session and starts no Ollama. BYOK tested against a mock provider only |
 | 6. Web replay, HUD, packaging | Installer done. Plain replay page live at https://screenaware.vercel.app, deploys on every push, in the bookshelf design |
@@ -51,7 +51,7 @@ All of these are staged or made up. None is a real work session. The fair first-
 | 1b. Progress or no progress, 6 before/after pairs | 5 of 6 | **Fail on 4b: 3 of 6.** It claimed progress every time. 8b not run |
 | 1c. Time per frame, warm | 20s or less | **Fail.** 4b on the iGPU: median 30.8s, worst 34.0s, cold 45.9s. 8b: median about 60s, worst 76s, cold 93.5s |
 | 2. `uiohook-napi` and `get-windows` in a packaged build | Both work | **Pass.** 5 of 5 synthetic keys counted, active window and pixel crop correct at 150% scaling, `node:sqlite` works |
-| 3. Face and head direction, 10 each of read, look away, leave | 80% | **Pass: 28 of 30.** Read 10 of 10, look away 8 of 10, leave 10 of 10. Both misses were heads turned so far that no face was found |
+| 3. Face and head direction, 10 each of read, look away, leave | 80% | **Pass: 28 of 30.** Read 10 of 10, look away 8 of 10, leave 10 of 10. Both misses were heads turned so far that no face was found. The app ignored a lost face, so in use it was worse than this score. Since Dec 25 a lost face counts: the same recordings give 10 of 10 looking away, 10 of 10 left, 0 of 10 false |
 
 Measured Dec 24 on the Envy (Core Ultra 7 155U, no discrete GPU), 1280px images, one prompt for accuracy and timing, other apps open. On CPU, 4b took 72s a frame, so the app starts Ollama with the integrated GPU enabled.
 

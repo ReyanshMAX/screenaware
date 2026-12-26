@@ -24,9 +24,3 @@ export async function openCamera(v: HTMLVideoElement): Promise<void> {
   v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false })
   await v.play()
 }
-
-/** Fixed before the trials ran. */
-export const YAW_LIMIT = 20
-export const PITCH_LIMIT = 15
-export const headAway = (s: FaceSample, c: { yaw: number; pitch: number }): boolean =>
-  Math.abs(s.yaw - c.yaw) > YAW_LIMIT || Math.abs(s.pitch - c.pitch) > PITCH_LIMIT

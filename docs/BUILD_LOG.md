@@ -64,3 +64,8 @@ Written as work happens, for the Vixentio multi-agent prize. Record who did what
 - A review caught that the test chat had an almost empty sidebar. With a realistic one the switch would have been missed. Then a run on a real window named the shopping correctly and still passed it as on task, because the sidebar listed other schoolwork. Both fixed.
 - In a staged session, one ChatGPT tab went from the essay to shoe shopping with the same title. The app called it drifting 6s later and alerted at 87s.
 - Published v0.4.0. The user had installed 0.3.0 themselves, so the upgrade was tested with a second pair of installers under a throwaway app ID, not on their copy.
+
+## Dec 25, webcam audit
+- The user ran a real 10-minute session with the webcam, looked away, and got nothing. The saved head angles showed the camera had seen it: 25 to 36 degrees off at three readings, then no face for the last 4 minutes.
+- Kill test 3 had only measured the detector. What the app did with it was broken: a turned head settled at 60 of the 100 needed for an alert, a lost face counted for nothing until 2 minutes without input, and an alert fired over open work would have been cleared a second later. A unit test even asserted that a turned head never alerts.
+- Fixed all of it, showed the camera's view in the status window, and added "I was working" for false alarms. `node tests/tools/facing.mjs <turned|lost> <port>` runs it through the whole app with scripted head angles.

@@ -8,12 +8,13 @@ import { ScreenReader } from './reader'
 import type { WindowSource } from './source'
 import type { Store } from './store'
 import { isExcluded } from '../shared/exclude'
+import { Facing, LOOK_GRACE, type Face } from '../shared/facing'
 import { alertText, isEditor, placeName, windowKey } from '../shared/labels'
 import { framePrompt, type Classification, type FrameContext } from '../shared/prompt'
 import { gist, overlap, sameContent, Seen, wrote } from '../shared/progress'
 import { digest, readable, type Line } from '../shared/screen-text'
 import { isAway, ScoreEngine, VISION_HOLD } from '../shared/scoring'
-import { PAGE, Timeline } from '../shared/timeline'
+import { LOOKING, PAGE, Timeline } from '../shared/timeline'
 import type { Alert, AlertAction, Contract, LiveStatus, Observation, State, Step, Vision } from '../shared/types'
 
 export const T = {
@@ -36,7 +37,6 @@ interface Frame { win: ActiveWin; base: string; key: string; img: NativeImage | 
 interface Page { key: string; win: ActiveWin; text: string; /** As first read, and as last read. */ first: Line[]; lines: Line[]; since: number; asked: boolean; verdict: Verdict | null }
 interface Fresh { place: string; how: 'wrote' | 'read'; words: number; text: string }
 interface Verdict { vision: Vision; mode: Classification['mode']; activity: string; key: string; t: number }
-export interface FaceState { present: boolean; yaw: number; pitch: number; away: boolean; t: number }
 export interface Preview { image: string; text: string }
 
 export class Session extends EventEmitter {
@@ -86,6 +86,7 @@ export class Session extends EventEmitter {
   private guess: Verdict | null = null
   private pace = new Map<string, { t: number; streak: number; vision: Vision }>()
   private keysAt = 0
+  private lookStart = 0
   private typed = new Map<string, number>()
   private keysSince = new Map<string, number>()
   private seen = new Seen()
@@ -103,7 +104,11 @@ export class Session extends EventEmitter {
   private state: State = 'unscored'
   private alert: Alert | null = null
   private quietUntil = 0
-  private face: FaceState | null = null
+  private face: Face | null = null
+  private facing: Facing
+  private keyedAt = 0
+  /** Seconds not facing the screen. Null when there is no camera to say. */
+  private lookedAway: number | null = null
   private apps = new Set<string>()
   private lastActivity = ''
   private savedAt = 0
@@ -120,6 +125,7 @@ export class Session extends EventEmitter {
     this.store = store
     this.excluded = excluded
     this.source = source
+    this.facing = new Facing(contract.paper)
     this.id = store.createSession(contract, this.startedAt)
     if (contract.mode === 'byok') this.approval = 'waiting_for_window'
   }
@@ -148,7 +154,7 @@ export class Session extends EventEmitter {
     this.store.endSession(this.id, Date.now())
   }
 
-  setFace(f: FaceState | null): void { this.face = f }
+  setFace(f: Face | null): void { this.face = f; if (f) this.facing.add(f) }
 
   toggleBreak(on = this.paused === null): void {
     this.paused = on ? 'break' : null
@@ -179,12 +185,17 @@ export class Session extends EventEmitter {
 
   act(a: AlertAction): void {
     const now = Date.now()
+    const head = this.alert?.head
     if (this.alert) { this.alert.response = a; this.store.event(this.id, now, 'alert_response', { alert: this.alert.id, action: a }) }
     this.alert = null
     this.engine.offTrack.reset(); this.engine.stuck.reset()
     if (a === 'break') this.toggleBreak(true)
     if (a === 'snooze') this.quietUntil = now + T.snooze
-    if (a === 'part_of_task' && this.work) {
+    if (a === 'part_of_task' && head) {
+      this.timeline.looked(this.lookStart, 'locked_in')
+      this.facing.learn()
+      this.store.event(this.id, now, 'facing_learned')
+    } else if (a === 'part_of_task' && this.work) {
       const { key, app, title } = this.work
       this.overrides.add(key)
       this.timeline.correct(key)
@@ -304,6 +315,7 @@ export class Session extends EventEmitter {
   private countKeys(): void {
     const n = this.source.keys(), d = n - this.keysAt
     this.keysAt = n
+    if (d > 0) this.keyedAt = Date.now()
     if (d <= 0 || this.kind !== 'normal') return
     this.typed.set(this.base, (this.typed.get(this.base) ?? 0) + d)
     this.keysSince.set(this.base, (this.keysSince.get(this.base) ?? 0) + d)
@@ -520,38 +532,45 @@ export class Session extends EventEmitter {
     return {
       vision: this.visionNow(now), mode: this.fast && this.win && this.making(this.base, this.win) ? 'producing' as const : this.verdict?.key === this.key ? this.verdict.mode : 'other' as const,
       screenUnchanged: this.unchanged, noProgress: this.unchanged && now - this.movedAt >= T.staleForStuck,
-      headAway: face ? face.present && face.away : null, facePresent: face ? face.present : null,
+      headAway: this.lookedAway === null ? null : this.lookedAway >= LOOK_GRACE, facePresent: face ? face.present : null,
       idleSec: this.source.idle(), unchangedSec: (now - this.movedAt) / 1000,
       paused: this.paused ?? (this.kind === 'private' ? 'private' as const : null), offMode: this.contract.mode === 'off'
     }
   }
 
   private score(now: number, dt: number): void {
+    if (this.paused) this.facing.pause()
+    this.lookedAway = this.paused ? null : this.facing.check(now, this.source.idle(), (now - this.keyedAt) / 1000)
+    if (this.facing.since) this.lookStart = this.facing.since
     const s = this.signals(now)
     if (this.contract.mode === 'off') {
       if (s.vision === 'off_task') this.offSince ||= now
       else if (s.vision === 'on_task') this.offSince = 0
     }
     // Coming back to the task eases the drift score once per detour, and only after it lasts.
-    if (s.vision === 'off_task') { this.owed = true; this.backSince = 0 }
+    if (s.vision === 'off_task' || s.headAway) { this.owed = true; this.backSince = 0 }
     else if (s.vision === 'on_task' && this.owed) {
       this.backSince ||= now
       if (now - this.backSince >= T.settleBack) { this.owed = false; this.backSince = 0; this.engine.onTaskEvidence() }
     }
     const { state, fired } = this.engine.step(dt, s)
     this.state = state
-    if (this.alert?.kind === 'off_track' && s.vision === 'on_task') { this.alert.response = 'returned'; this.alert = null }
+    if (state === 'away' && s.facePresent === false) this.timeline.looked(this.lookStart, 'away')
+    if (this.alert?.kind === 'off_track' && !s.headAway && (this.alert.head || s.vision === 'on_task')) { this.alert.response = 'returned'; this.alert = null }
     if (this.alert?.kind === 'stuck' && !s.noProgress) { this.alert.response = 'returned'; this.alert = null }
+    if (state === 'drifting' && s.headAway) this.timeline.add({ t: now, state, vision: 'none', key: LOOKING.key, app: '', place: LOOKING.place, activity: '' })
+    else {
     const guess = this.kind === 'normal' && this.verdict?.key !== this.key && this.guess !== null && !this.overrides.has(this.base)
     this.timeline.add({ ...(guess ? { guess } : {}), t: now, state, vision: s.vision, key: this.key, app: this.kind === 'normal' ? this.win!.app : this.kind === 'private' ? 'Private' : '', place: this.kind === 'normal' ? placeName(this.win!.app, this.win!.title) : '', activity: this.kind === 'normal' && this.verdict?.key === this.key ? this.verdict.activity : '' })
-    if (fired) this.fire(now, fired.kind, fired.causes, s.vision)
+    }
+    if (fired) this.fire(now, fired.kind, fired.causes, fired.kind === 'off_track' && !!s.headAway && s.vision !== 'off_task')
   }
 
-  private fire(now: number, kind: Alert['kind'], causes: Alert['causes'], vision: Vision): void {
+  private fire(now: number, kind: Alert['kind'], causes: Alert['causes'], head: boolean): void {
     const prev = this.alerts.at(-1)
     const streak = prev && !prev.response ? prev.streak + 1 : 1
-    const sec = kind === 'stuck' ? (now - this.movedAt) / 1000 : this.offSince ? (now - this.offSince) / 1000 : this.source.idle()
-    const a: Alert = { id: this.alerts.length + 1, kind, t: now, causes, streak, text: alertText(kind, sec, placeName(this.win?.app ?? '', this.win?.title ?? ''), kind === 'off_track' && vision !== 'off_task') }
+    const sec = head ? this.lookedAway ?? 0 : kind === 'stuck' ? (now - this.movedAt) / 1000 : this.offSince ? (now - this.offSince) / 1000 : this.source.idle()
+    const a: Alert = { id: this.alerts.length + 1, kind, t: now, causes, streak, text: alertText(kind, sec, placeName(this.win?.app ?? '', this.win?.title ?? ''), head), ...(head ? { head } : {}) }
     if (now < this.quietUntil) { this.store.event(this.id, now, 'alert_suppressed', { text: a.text }); return }
     this.alerts.push(a)
     this.store.alert(this.id, a)
@@ -575,7 +594,7 @@ export class Session extends EventEmitter {
       offTrack: this.engine.offTrack.value, stuck: this.engine.stuck.value, alert: this.alert,
       capturing: !this.over && !this.paused && this.kind === 'normal', classifying: this.running !== null,
       paused: this.paused, quietUntil: this.quietUntil, mode: this.contract.mode, aiError: this.aiError, approval: this.approval,
-      marks: { ...this.contract.marks }, appsSeen: [...this.apps], webcam: this.webcam, titlesOnly: this.priv.broken, segments: this.timeline.segments(), workingOn: this.workingOn, steps: this.steps
+      marks: { ...this.contract.marks }, appsSeen: [...this.apps], webcam: this.webcam, facing: this.webcam === 'on' && !this.paused ? this.facing.view : null, titlesOnly: this.priv.broken, segments: this.timeline.segments(), workingOn: this.workingOn, steps: this.steps
     }
   }
 }

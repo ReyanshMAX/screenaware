@@ -54,6 +54,7 @@
 | 48 | The slow check's notes are not given to the fast check | Claude | With them, 4b accepted a birthday message in ChatGPT as part of an essay |
 | 49 | Sitting still counts as stuck sooner in an editor, or anywhere with 30 or more keys typed. Replaces how 3 is decided in local mode | Claude | The fast check does not label producing or consuming. Editors are recognised by app name or web title |
 | 50 | Going back to work shows as work at once, even while the drift score is still fading | Claude | It showed 10s of real work as Drifting |
+| 51 | Not facing the screen shows as Drifting after 5s and alerts after about 30s, on its own | User, numbers by Claude | Replaces the rule that a turned head never alerts alone. The user looked away in a real session and got nothing. A lost face counts too, since turning far enough hides it |
 
 ## Corrections to the original brief
 - `uiohook-napi` is not the only native dependency. `get-windows` 10.0.0 also uses a native addon on Windows and downloads or compiles it at install (checked in the npm package, Dec 24). `uiohook-napi` 1.5.5 ships a Windows x64 binary.

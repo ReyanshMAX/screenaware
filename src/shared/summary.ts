@@ -1,5 +1,5 @@
 import { countWords, outputScore } from './paste.ts'
-import { episodes, focusScore, switches } from './timeline.ts'
+import { episodes, focusScore, LOOKING, switches } from './timeline.ts'
 import type { AiMode, Alert, CriterionResult, Step, Summary, Segment } from './types.ts'
 
 export interface SummaryInput {
@@ -48,14 +48,14 @@ function ruleNotes(r: Summary): Pick<Summary, 'notes' | 'change'> {
   const notes: string[] = []
   const long = longestRun(r.segments).min
   if (long >= 1) notes.push(`Longest focused stretch was ${mins(long)}.`)
-  if (r.driftEpisodes) notes.push(`Off track ${r.driftEpisodes === 1 ? 'once' : `${r.driftEpisodes} times`}, ${mins(r.focus.driftingMin)} in all${places(r).length ? `, mostly ${places(r).join(', ')}` : ''}.`)
+  if (r.driftEpisodes) notes.push(`Off track ${r.driftEpisodes === 1 ? 'once' : `${r.driftEpisodes} times`}, ${mins(r.focus.driftingMin)} in all${places(r).length ? `, mostly ${places(r).map((p) => (p === LOOKING.place ? 'looking away from the screen' : p)).join(', ')}` : ''}.`)
   if (r.stuckEpisodes) notes.push(`Stuck ${r.stuckEpisodes === 1 ? 'once' : `${r.stuckEpisodes} times`}, for ${mins(r.focus.stuckMin)}.`)
   if (!notes.length) notes.push(r.focus.value === null ? 'Not enough of this session could be judged to say more.' : 'No drift or stuck episodes were recorded.')
   const open = r.criteria.find((c) => c.status === 'unverified')
   // An app that was mostly used for the task shouldn't be closed; name the side trip instead.
   const top = places(r)[0], at = (st: string[]) => r.segments.filter((s) => s.place === top && st.includes(s.state)).reduce((n, s) => n + s.end - s.start, 0)
   const trip = r.segments.filter((s) => s.place === top && s.state === 'drifting' && s.activity).sort((a, b) => b.end - b.start - (a.end - a.start))[0]?.activity
-  const change = r.focus.driftingMin > r.focus.stuckMin && top ? (at(['locked_in', 'stuck']) >= 15000 ? `${top} was part of your work and also where you drifted${trip ? ` ("${trip}")` : ''}. Keep side questions for a break.` : `Close ${top} before you start.`)
+  const change = r.focus.driftingMin > r.focus.stuckMin && top ? (top === LOOKING.place ? 'Most of your lost time was spent not facing the screen. Keep only what the task needs within reach.' : at(['locked_in', 'stuck']) >= 15000 ? `${top} was part of your work and also where you drifted${trip ? ` ("${trip}")` : ''}. Keep side questions for a break.` : `Close ${top} before you start.`)
     : r.stuckEpisodes ? 'When the screen has not moved for a few minutes, write down the question you are stuck on.'
     : open ? `Start with "${open.criterion}", which nothing in this session showed as done.`
     : 'Keep the same setup and plan the next task the same way.'

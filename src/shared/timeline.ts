@@ -5,6 +5,9 @@ interface Sec { t: number; state: State; vision: Vision; key: string; app: strin
 /** Separates a window from the content seen in it, so one tab can hold both work and a detour. */
 export const PAGE = '\u0001'
 
+/** Time spent not facing the screen belongs to no window, so judging or marking one never touches it. */
+export const LOOKING = { key: '\u0002looking', place: 'Away from the screen' }
+
 /** One entry per scored second, so late verdicts can label the seconds they describe. */
 export class Timeline {
   secs: Sec[] = []
@@ -29,6 +32,9 @@ export class Timeline {
   correct(key: string): void {
     for (const x of this.secs) if ((x.key === key || x.key.startsWith(key + PAGE)) && (x.state === 'drifting' || x.state === 'unscored')) { x.vision = 'on_task'; x.state = 'locked_in' }
   }
+
+  /** Looking away turned out to be fine, or turned out to be leaving. */
+  looked(since: number, state: 'locked_in' | 'away'): void { for (const x of this.secs) if (x.key === LOOKING.key && x.t >= since && x.state === 'drifting') x.state = state }
 
   private fill(match: (s: Sec) => boolean, vision: Vision, activity: string, since: number): number {
     let n = 0

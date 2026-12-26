@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import type { SettingsView } from '../shared/api'
 import type { AiMode, LiveStatus, SessionRecord, Summary } from '../shared/types'
 import { splitOf } from '../shared/stats'
-import { dur, hm, Key, liveName, Ticks, Trace } from './charts'
+import { CAMERA, dur, hm, Key, liveName, Ticks, Trace } from './charts'
 import { Home, LibraryPage, StatsPage } from './home'
 import { AlertButtons, clock, StepList } from './parts'
 import { Spine, toneOf, when } from './shelf'
@@ -90,7 +90,7 @@ function NewSession({ started }: { started(): void }) {
       <p className={check && !check.ok ? 'err' : 'hint'} role="status" style={{ marginTop: 8 }}>{check ? check.message : 'Checking…'}</p></fieldset>
     <details><summary>More options</summary><div className="stack" style={{ marginTop: 14 }}>
       <label className="field"><span>Work you already have</span><span className="hint">Paste it to count only the words you add.</span><textarea className="input" value={startText} onChange={(e) => setStart(e.target.value)} /></label>
-      <div className="tight"><label className="check"><input type="checkbox" checked={webcam} onChange={(e) => setWebcam(e.target.checked)} /><span>Use the webcam to tell if I'm there and facing the screen<br /><span className="hint">Video is never saved or sent. Look at the screen for the first 10 seconds.</span></span></label>
+      <div className="tight"><label className="check"><input type="checkbox" checked={webcam} onChange={(e) => setWebcam(e.target.checked)} /><span>Use the webcam to tell if I'm there and facing the screen<br /><span className="hint">Video is never saved or sent. Look at the screen for the first 10 seconds. It tracks your head, not your eyes. You get an alert after about 30 seconds.</span></span></label>
         {webcam && <label className="check"><input type="checkbox" checked={paper} onChange={(e) => setPaper(e.target.checked)} /><span>I'm using paper notes<br /><span className="hint">Looking down then counts as working, though it can't tell notes from a phone.</span></span></label>}</div></div></details>
     {err && <p className="err" role="alert">{err}</p>}
     <div><button className="btn go" style={{ padding: '10px 22px' }} disabled={!task.trim() || !!busy || !check?.ok} onClick={() => void start()}>{busy === 'start' ? 'Starting…' : 'Start session'}</button></div>
@@ -113,8 +113,8 @@ function Live({ s }: { s: LiveStatus }) {
   return <div className="open"><Spine tone="tone0" className="spine" title={s.task} pct="" min={s.plannedMin} seed={1}><span className="fill" style={{ height: `${Math.min(100, (s.elapsedSec / 60 / s.plannedMin) * 100)}%` }} /></Spine>
     <div className="stack" style={{ gap: 32 }}>
       <div className="row" style={{ alignItems: 'flex-start' }}><h1 style={{ flex: 1, minWidth: 240 }}>{s.task}</h1><button className="btn" onClick={() => void wr.toggleBreak()}>{s.paused ? 'Resume' : 'Take a break'}</button><button className="btn go" onClick={() => void wr.requestEnd()}>End session</button></div>
-      {s.alert && <section className={`alarm ${s.alert.kind}`} role="alert"><h2>{s.alert.text}</h2><AlertButtons cls="btn" kind={s.alert.kind} act={(a) => void wr.act(a)} /></section>}
-      <div className="figs"><div className="fig"><div className="big num">{clock(s.elapsedSec)}</div><span>of {dur(s.plannedMin)} planned</span></div><div style={{ minWidth: 260 }}><div className="state"><i className={`c-${tone}`} />{liveName(s)}</div><p className="hint">{doing}</p></div>{s.workingOn && <div style={{ minWidth: 220, maxWidth: 340 }}><div className="state" style={{ fontSize: 17 }}>{s.workingOn}</div><p className="hint">what you're working on</p></div>}{lost > 0 && !s.workingOn && <div className="fig"><strong>{dur(lost)}</strong><span>drifting so far</span></div>}</div>
+      {s.alert && <section className={`alarm ${s.alert.kind}`} role="alert"><h2>{s.alert.text}</h2><AlertButtons cls="btn" kind={s.alert.kind} head={s.alert.head} act={(a) => void wr.act(a)} /></section>}
+      <div className="figs"><div className="fig"><div className="big num">{clock(s.elapsedSec)}</div><span>of {dur(s.plannedMin)} planned</span></div><div style={{ minWidth: 260 }}><div className="state"><i className={`c-${tone}`} />{liveName(s)}</div><p className="hint">{doing}</p>{s.facing && <p className="hint">{CAMERA[s.facing]}</p>}</div>{s.workingOn && <div style={{ minWidth: 220, maxWidth: 340 }}><div className="state" style={{ fontSize: 17 }}>{s.workingOn}</div><p className="hint">what you're working on</p></div>}{lost > 0 && !s.workingOn && <div className="fig"><strong>{dur(lost)}</strong><span>drifting so far</span></div>}</div>
       <section><Trace segments={s.segments} from={s.startedAt} to={to} height={54} explore><div className="now" style={{ left: `${((now - s.startedAt) / (to - s.startedAt)) * 100}%` }} /></Trace>
         <Ticks from={s.startedAt} to={to} at={Array.from({ length: Math.floor(len / step) + 1 }, (_, i) => s.startedAt + i * step * 60000)} format={(t) => dur((t - s.startedAt) / 60000)} /><div style={{ marginTop: 10 }}><Key split={splitOf(s.segments)} /></div></section>
       {(s.aiError || s.titlesOnly || s.webcam === 'failed') && <p className="err">{s.aiError ?? (s.titlesOnly ? "Can't detect Incognito windows. Pause before opening one." : 'Webcam unavailable. Carrying on without it.')}</p>}

@@ -124,7 +124,7 @@ function showHud(): void {
 function openCam(s: Session): void {
   s.webcam = 'starting'
   cam = new BrowserWindow({ show: false, width: 320, height: 240, webPreferences: { ...safePrefs, preload: preload('webcam'), backgroundThrottling: false } })
-  void cam.loadURL(`${pageUrl('webcam')}${s.contract.paper ? '?paper=1' : ''}`)
+  void cam.loadURL(`${pageUrl('webcam')}`)
 }
 function closeCam(): void { cam?.destroy(); cam = null }
 

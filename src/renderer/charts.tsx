@@ -1,3 +1,4 @@
+import type { FacingView } from '../shared/facing'
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { splitOf, working, type Place, type Split } from '../shared/stats'
@@ -6,6 +7,8 @@ import type { Segment, State } from '../shared/types'
 export const STATE_NAME: Record<State, string> = { locked_in: 'Locked in', drifting: 'Drifting', stuck: 'Stuck', away: 'Away', break: 'Break', private: 'Private', unscored: 'Checking' }
 /** What to call the current state. Time that can't be judged yet is never shown as a verdict of its own. */
 export const liveName = (s: { state: State; app: string; mode: string }): string => (s.state !== 'unscored' ? STATE_NAME[s.state] : !s.app ? 'Waiting for your work' : s.mode === 'off' ? 'New app' : 'Checking')
+/** What the webcam sees, so you can tell it is working. */
+export const CAMERA: Record<FacingView, string> = { learning: 'Camera: look at the screen while it learns your position', facing: 'Camera: facing the screen', turned: "Camera: you're turned away", unseen: "Camera: can't see your face" }
 export const hm = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 /** 0.5 becomes "30s", 95 becomes "1h 35m". */
 export const dur = (min: number): string => {

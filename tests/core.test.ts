@@ -15,13 +15,12 @@ const near = (r: { t: number } | null, want: number) => assert.ok(r && Math.abs(
 
 test('fire times match ARCHITECTURE.md', () => {
   near(fireAt({ vision: 'off_task' }), 88)
-  near(fireAt({ vision: 'off_task', headAway: true, facePresent: true }), 61)
+  near(fireAt({ vision: 'off_task', headAway: true, facePresent: true }), 25)
   near(fireAt({ vision: 'on_task', noProgress: true }), 243)
   near(fireAt({ vision: 'on_task', noProgress: true, mode: 'consuming' }), 538)
-  near(fireAt({ headAway: true, facePresent: true, idleSec: 60, screenUnchanged: true }), 215)
+  near(fireAt({ vision: 'on_task', headAway: true, facePresent: true }), 25)
 })
 test('weak signals never fire alone', () => {
-  assert.equal(fireAt({ headAway: true, facePresent: true }), null)
   assert.equal(fireAt({ idleSec: 60, screenUnchanged: true }), null)
 })
 test('private, break, away and unclear add nothing', () => {

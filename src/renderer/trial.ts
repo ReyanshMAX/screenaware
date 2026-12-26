@@ -1,4 +1,5 @@
-import { createFace, headAway, openCamera, PITCH_LIMIT, YAW_LIMIT, type FaceSample } from './face'
+import { headAway, PITCH_LIMIT, YAW_LIMIT } from '../shared/facing'
+import { createFace, openCamera, type FaceSample } from './face'
 
 declare global { interface Window { trial: { save(d: unknown): Promise<void> } } }
 const $ = (id: string) => document.getElementById(id)!

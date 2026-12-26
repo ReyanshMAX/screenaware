@@ -27,5 +27,5 @@ export function spanText(sec: number): string {
 
 export function alertText(kind: AlertKind, sec: number, place: string, headOnly = false): string {
   if (kind === 'stuck') return `Same section on screen for ${spanText(sec)}`
-  return headOnly ? `Looking away with nothing moving for ${spanText(sec)}` : `Off task about ${spanText(sec)} (${place})`
+  return headOnly ? `Not facing the screen for ${spanText(sec)}` : `Off task about ${spanText(sec)} (${place})`
 }
