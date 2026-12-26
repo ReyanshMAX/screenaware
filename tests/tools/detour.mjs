@@ -25,18 +25,19 @@ def cb(h,_):
 win32gui.EnumWindows(cb,None)`
   const hud = spawnSync('python', ['-c', py], { encoding: 'utf8' }).stdout.trim()
   check(`HUD cannot take focus (${hud})`, hud === 'topmost noactivate')
-  let max = 0, drift = false, judged = false, back = 0
+  let max = 0, drift = false, alerted = false, judged = false, back = 0
   for (let i = 0; i < 125; i++) {
     const s = await p.ev('window.wr.getStatus()')
     const det = s.segments.some((x) => x.app === 'Google Chrome' && x.activity)
     if (det) judged = true
+    if (s.alert) alerted = true
     if (s.app === 'Microsoft Word' && s.elapsedSec > 60) { max = Math.max(max, s.offTrack); drift ||= s.state === 'drifting'; if (judged) back++ }
     if (back > 6) break
     await sleep(1000)
   }
   check('the detour was judged after returning', judged)
-  // 9 seconds off task are worth about 14 points now that they are judged on the spot. An alert needs 100.
-  check(`off-track score stayed at ${max.toFixed(1)}, back at work never shown as drifting`, max < 20 && !drift)
+  // 9 seconds off task are worth about 64 points. An alert needs 100.
+  check(`off-track score stayed at ${max.toFixed(1)}, no alert, back at work never shown as drifting`, max < 100 && !drift && !alerted)
 } catch (e) { check(String(e), false) }
 spawnSync('taskkill', ['/PID', String(app.pid), '/T', '/F'])
 process.exit(bad ? 1 : 0)

@@ -24,6 +24,10 @@ Updated Dec 25, 8pm PT. About 18 hours to the GenHacks deadline (Dec 26, 2pm PT)
 - Progress notes are written by a 4b model. The word counts are measured, the wording can be off.
 - SmartScreen has not been tested. The installer is unsigned.
 
+## 15-second alerts (Dec 26, for 0.4.3, not published yet)
+
+Off-task screens and looking away both alert after 15s. In the real app with staged windows: 14s after each of two switches with local AI, 14s with AI off, 15 to 16s with scripted head angles. The user's recorded webcam trials, replayed: 20 of 20 looking away or gone alert at 15 to 16s, 0 of 10 while reading. A page the model gets wrong now interrupts after 15s too. Not tried in a real session.
+
 ## Faster checks (Dec 26, in 0.4.2)
 
 Shorter prompts and interruptible checks. Same screens as below: 20 of 20, 14 of 14, 13 of 14 (a USACO problem about cows, called off task for USACO practice), 8 of 8, medians 2.6 to 3.7s. These sets have been looked at before, so they are not fresh, but the new wording was tuned on the practice screens only.

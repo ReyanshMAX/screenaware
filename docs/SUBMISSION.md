@@ -10,7 +10,7 @@ I sat down for two hours. How much of that was work?
 
 screenaware is a Windows app for students working alone. You write one sentence about your task and what "done" means. While you work, an AI model on your own laptop reads the window in front and judges whether it serves that task. It follows the content, not just the app: when the same ChatGPT tab goes from your essay to shoe shopping, it notices. About once a minute it also logs what you worked on. A calculus video counts as work if you are studying calculus. A guitar lesson does not.
 
-It treats two problems differently. If you drift, it names what it saw: "Off task about 90s (YouTube)". If you are on the task but the screen has not moved, it says so instead of calling you distracted.
+It treats two problems differently. If you drift, it names what it saw: "Off task about 15s (YouTube)". If you are on the task but the screen has not moved, it says so instead of calling you distracted.
 
 At the end you paste what you made. The app counts the words itself and checks your own criteria, and each one it accepts comes with a quote that must really appear in your work. If there is no such quote, it says unverified.
 

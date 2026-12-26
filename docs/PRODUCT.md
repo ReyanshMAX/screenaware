@@ -19,7 +19,7 @@ Whether what is happening on screen moves the declared task forward. This must w
 | Stuck | On the task, but nothing is moving |
 | Away | Not at the computer |
 
-Alerts name what was seen: "Off task about 90s (YouTube)" or "Same section on screen for 6 min." Actions: back to task, break, switch task, snooze, and "this is part of my task," which marks the current app and window title as relevant for the session. That last one covers a tutorial that looks like a distraction.
+Alerts name what was seen: "Off task about 15s (YouTube)" or "Same section on screen for 6 min." Actions: back to task, break, switch task, snooze, and "this is part of my task," which marks the current app and window title as relevant for the session. That last one covers a tutorial that looks like a distraction.
 
 Alerts appear in the HUD first. A second one in a row also uses an OS notification. After three ignored in a row, the app goes quiet for 10 minutes and records it. No sound by default, no blocking.
 

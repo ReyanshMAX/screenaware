@@ -2,7 +2,7 @@ screenaware for Windows 10 and 11 (x64).
 
 You set a task, work, and get told when you are off track or stuck. At the end you paste your work and see it checked against your own definition of done.
 
-**Install:** download `screenaware-Setup-0.4.2.exe` and run it. The installer is not signed, so Windows may warn you about an unknown publisher.
+**Install:** download `screenaware-Setup-0.4.3.exe` and run it. The installer is not signed, so Windows may warn you about an unknown publisher.
 
 **AI off** needs nothing else. You mark which apps are part of your task.
 
@@ -21,6 +21,10 @@ ollama pull qwen3-vl:4b-instruct
 - The webcam follows your head, not your eyes. Looking at a phone without turning your head is not noticed.
 - The paste check can accept a weak quote. Each quote is shown so you can judge.
 - The session history is stored unencrypted on your PC until you delete it.
+
+**New in 0.4.3**
+- Alerts after 15 seconds of drifting, instead of 90 for an off-task screen and 30 for looking away.
+- Being back at work for 10 seconds ends a detour. Quick glances don't add up, and every longer detour gets its own alert. Before, the app stayed silent for 2 minutes after an alert.
 
 **New in 0.4.2**
 - Switching to another app or tab now interrupts any other check, so what you are looking at is judged first.

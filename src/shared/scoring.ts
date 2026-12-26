@@ -3,9 +3,9 @@ import type { AlertKind, Cause, State, Vision } from './types.ts'
 export const FIRE = 100
 export const REFRACTORY = 120
 export const TAU = { off_track: 120, stuck: 300 }
-export const DRIVE = { visionOff: 1.6, headAway: 4.4, idle: 0.5, producing: 0.6, consuming: 0.4 }
+/** Both off-track drives alert about 15s in. Looking away has already used up its 5s of grace by the time it counts. */
+export const DRIVE = { visionOff: 7.1, headAway: 11.6, producing: 0.6, consuming: 0.4 }
 export const VISION_HOLD = 180
-export const IDLE_DRIVE_AFTER = 30
 
 /** Leaky integrate-and-fire. A steady drive settles at drive * tau. */
 export class Lif {
@@ -48,8 +48,8 @@ export class ScoreEngine {
   offTrack = new Lif(TAU.off_track)
   stuck = new Lif(TAU.stuck)
 
-  /** Call once per new verdict, not every second. */
-  onTaskEvidence(): void { this.offTrack.halve() }
+  /** Really back at work. The detour is over, so the next one gets its own full count and its own alert. */
+  backOnTask(): void { this.offTrack.reset(); this.offTrack.refractory = 0 }
   progress(): void { this.stuck.halve(); this.stillSinceAlert = false }
   /** Nothing has moved since the last stuck alert. Once something does, that spell is over. */
   private stillSinceAlert = false
@@ -69,7 +69,6 @@ export class ScoreEngine {
       if (s.vision === 'off_task') { offDrive += DRIVE.visionOff; off.push({ signal: s.offMode ? 'App you marked off task' : 'Screen looks off task', value: `+${DRIVE.visionOff}/s` }) }
       // Whichever is stronger, not both: a page that is off task doesn't get worse by looking up from it.
       if (s.headAway) { offDrive = Math.max(offDrive, DRIVE.headAway); off.push({ signal: 'Not facing the screen', value: `+${DRIVE.headAway}/s` }) }
-      if (s.idleSec >= IDLE_DRIVE_AFTER && s.screenUnchanged) { offDrive += DRIVE.idle; off.push({ signal: `No input for ${Math.round(s.idleSec)}s, screen unchanged`, value: `+${DRIVE.idle}/s` }) }
       if (s.vision === 'on_task' && s.noProgress && !s.headAway) {
         stuckDrive = s.mode === 'producing' && !s.offMode ? DRIVE.producing : DRIVE.consuming
         stuck.push({ signal: `On task, nothing moving for ${Math.round(s.unchangedSec)}s`, value: `+${stuckDrive}/s` })
@@ -87,13 +86,10 @@ export class ScoreEngine {
     if (away) return 'away'
     if (s.headAway) return 'drifting'
     const stuck = this.stuck.value >= FIRE / 2 || (this.stuck.refractory > 0 && this.stillSinceAlert && s.vision === 'on_task' && s.noProgress)
-    // Sitting still on your own task also feeds the off-track score. That is stuck, not distracted.
-    if (s.vision === 'on_task' && (stuck || (s.noProgress && this.offTrack.value >= FIRE / 2))) return 'stuck'
-    // A high score left over from a detour must not label the work you came back to.
-    if (s.vision === 'on_task') return 'locked_in'
-    if (this.offTrack.value >= FIRE / 2 || (this.offTrack.refractory > 0 && s.vision === 'off_task')) return 'drifting'
+    // The label follows what is on screen now. A score left over from a detour must not label what came after it.
+    if (s.vision === 'off_task') return 'drifting'
     if (stuck) return 'stuck'
-    return s.vision === 'off_task' ? 'drifting' : 'unscored'
+    return s.vision === 'on_task' ? 'locked_in' : 'unscored'
   }
 }
 

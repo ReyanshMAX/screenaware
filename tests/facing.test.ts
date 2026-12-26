@@ -50,7 +50,7 @@ test('paper mode accepts looking down', () => {
   assert.ok(play(ready(false), 1012, 12, [true, -5, 52]).at(-1)! >= 8)
   assert.equal(play(ready(true), 1012, 12, [true, -5, 52]).at(-1), 0)
 })
-test('looking away from open work alerts about 30s in', () => {
+test('looking away from open work alerts about 15s in', () => {
   const f = ready(), e = new ScoreEngine()
   const s: Signals = { vision: 'on_task', mode: 'producing', screenUnchanged: true, noProgress: true, headAway: null, facePresent: true, idleSec: 0, unchangedSec: 0, paused: null, offMode: false }
   let at = 0, drift = 0
@@ -61,7 +61,7 @@ test('looking away from open work alerts about 30s in', () => {
     if (r.fired) { assert.equal(r.fired.kind, 'off_track'); at = i }
   }
   assert.ok(drift >= 5 && drift <= 9, `drifting at ${drift}`)
-  assert.ok(at >= 27 && at <= 35, `alert at ${at}`)
+  assert.ok(at >= 13 && at <= 18, `alert at ${at}`)
 })
 test('judging a window never relabels time spent looking away; leaving does', () => {
   const t = new Timeline()

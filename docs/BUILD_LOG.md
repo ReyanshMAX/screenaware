@@ -78,3 +78,8 @@ Written as work happens, for the Vixentio multi-agent prize. Record who did what
 - The user said Qwen was slow and asked for switches to jump the queue. Two causes: checks waited behind windows already left, and other programs were using about 95% of the graphics chip.
 - Made local checks interruptible and halved what each one reads. A cold test run exposed a bug in the change: with the line full, an interrupted check was dropped. The line is now 8 long.
 - Published v0.4.2.
+
+## Dec 26, 15-second alerts
+- The user asked for drift alerts after 15s of continued behaviour instead of 90 or 30.
+- Raising the numbers alone was not enough: quick glances would have added up, and the 2-minute silence after an alert would have hidden the next detour. Ten seconds back at work now ends a detour and clears both.
+- Took idle time out of the off-track score. It could never alert alone, but it would have made some alerts come early.

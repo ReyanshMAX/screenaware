@@ -28,7 +28,7 @@ try {
   await look(AWAY); const t0 = Date.now(); let drift = 0, alert = 0
   while (Date.now() - t0 < 45000 && !alert) { s = await st(); const t = Math.round((Date.now() - t0) / 1000); if (s.state === 'drifting') drift ||= t; if (s.alert) alert = t; await sleep(400) }
   check(`drifting after ${drift}s`, drift >= 4 && drift <= 10)
-  check(`alert after ${alert}s: "${s.alert?.text}"`, alert >= 25 && alert <= 37 && s.alert.head)
+  check(`alert after ${alert}s: "${s.alert?.text}"`, alert >= 12 && alert <= 19 && s.alert.head)
   await sleep(4000); s = await st()
   check('the alert stays up while still looking away', !!s.alert)
   if (shots) { const h = await page('hud.html'); await h.shot(`${shots}/hud-${kind}.png`); await p.shot(`${shots}/live-${kind}.png`) }

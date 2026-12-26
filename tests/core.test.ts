@@ -14,14 +14,28 @@ const fireAt = (s: Partial<Signals>, limit = 3600) => {
 const near = (r: { t: number } | null, want: number) => assert.ok(r && Math.abs(r.t - want) <= 3, `${r?.t} vs ${want}`)
 
 test('fire times match ARCHITECTURE.md', () => {
-  near(fireAt({ vision: 'off_task' }), 88)
-  near(fireAt({ vision: 'off_task', headAway: true, facePresent: true }), 25)
+  near(fireAt({ vision: 'off_task' }), 15)
+  near(fireAt({ vision: 'off_task', headAway: true, facePresent: true }), 9)
   near(fireAt({ vision: 'on_task', noProgress: true }), 243)
   near(fireAt({ vision: 'on_task', noProgress: true, mode: 'consuming' }), 538)
-  near(fireAt({ vision: 'on_task', headAway: true, facePresent: true }), 25)
+  near(fireAt({ vision: 'on_task', headAway: true, facePresent: true }), 9)
 })
-test('weak signals never fire alone', () => {
+test('sitting still never counts as drifting', () => {
   assert.equal(fireAt({ idleSec: 60, screenUnchanged: true }), null)
+})
+test('short detours do not add up once you are back at work, and each long one gets its own alert', () => {
+  const e = new ScoreEngine(), off = (n: number) => { for (let i = 1; i <= n; i++) if (e.step(1, { ...base, vision: 'off_task' }).fired) return i; return 0 }
+  for (let k = 0; k < 10; k++) { assert.equal(off(12), 0); e.backOnTask() }
+  assert.ok(off(20) >= 13)
+  assert.equal(off(60), 0)
+  e.backOnTask()
+  const again = off(20)
+  assert.ok(again >= 13 && again <= 17, `second alert at ${again}`)
+})
+test('an unjudged window is not called drifting because of the one before it', () => {
+  const e = new ScoreEngine()
+  for (let i = 0; i < 12; i++) e.step(1, { ...base, vision: 'off_task' })
+  assert.equal(e.step(1, base).state, 'unscored')
 })
 test('private, break, away and unclear add nothing', () => {
   assert.equal(fireAt({ vision: 'off_task', paused: 'break' }), null)
@@ -117,7 +131,7 @@ test('exclusions match whole words', () => {
 
 test('work after a detour is labelled as work at once, while the alert score fades', () => {
   const e = new ScoreEngine(), s = (vision: 'on_task' | 'off_task'): Signals => ({ vision, mode: 'other', screenUnchanged: false, noProgress: false, headAway: null, facePresent: null, idleSec: 0, unchangedSec: 0, paused: null, offMode: false })
-  for (let i = 0; i < 60; i++) e.step(1, s('off_task'))
+  for (let i = 0; i < 10; i++) e.step(1, s('off_task'))
   assert.ok(e.offTrack.value > 50)
   assert.equal(e.step(1, s('on_task')).state, 'locked_in')
   assert.ok(e.offTrack.value > 50)

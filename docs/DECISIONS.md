@@ -57,6 +57,7 @@
 | 51 | Not facing the screen shows as Drifting after 5s and alerts after about 30s, on its own | User, numbers by Claude | Replaces the rule that a turned head never alerts alone. The user looked away in a real session and got nothing. A lost face counts too, since turning far enough hides it |
 | 52 | A switch interrupts whatever the local model is doing | User | In a real session checks waited behind windows already left: 7s typical, 20s at worst |
 | 53 | Send 700 characters, and judge the description instead of the screen text | Claude | About half the reading per check. 55 of 56 test screens against 53 before |
+| 54 | Alert after 15s of drifting, on screen or looking away. Replaces the 90s and the 30s in 51 | User | Costs: a page the model gets wrong now interrupts after 15s, where it had 90s to be left or corrected. A detour ends after 10s back at work, so short ones don't add up and each long one alerts |
 
 ## Corrections to the original brief
 - `uiohook-napi` is not the only native dependency. `get-windows` 10.0.0 also uses a native addon on Windows and downloads or compiles it at install (checked in the npm package, Dec 24). `uiohook-napi` 1.5.5 ships a Windows x64 binary.

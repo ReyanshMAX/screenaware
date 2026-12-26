@@ -22,7 +22,7 @@ export const T = {
   slow: { settle: 3000, every: 10000, between: 45000 }, cacheFor: 300000,
   /** When it reads text: about 3s a look. The wait between checks of one window grows while the answer stays the same. */
   fast: { settle: 800, every: 4000, between: [8000, 8000, 15000, 30000] },
-  /** How long an on-task spell must last before it eases the drift score, so one odd answer can't wipe it. */
+  /** How long you must be back on task before a detour counts as over. Shorter than this and it carries on where it was. */
   settleBack: 10000,
   trackEvery: 60000, typedALot: 30,
   /** Share of the 128x80 signature that must move. A caret or a clock stays well below it. */
@@ -567,11 +567,11 @@ export class Session extends EventEmitter {
       if (s.vision === 'off_task') this.offSince ||= now
       else if (s.vision === 'on_task') this.offSince = 0
     }
-    // Coming back to the task eases the drift score once per detour, and only after it lasts.
+    // Coming back to the task ends the detour, but only once it lasts.
     if (s.vision === 'off_task' || s.headAway) { this.owed = true; this.backSince = 0 }
     else if (s.vision === 'on_task' && this.owed) {
       this.backSince ||= now
-      if (now - this.backSince >= T.settleBack) { this.owed = false; this.backSince = 0; this.engine.onTaskEvidence() }
+      if (now - this.backSince >= T.settleBack) { this.owed = false; this.backSince = 0; this.engine.backOnTask() }
     }
     const { state, fired } = this.engine.step(dt, s)
     this.state = state

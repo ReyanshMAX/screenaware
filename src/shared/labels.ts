@@ -21,7 +21,7 @@ export const isEditor = (app: string, title: string): boolean => EDITOR.test(app
 export const windowKey = (app: string, title: string): string => `${app}|${title.replace(/^[\s•●*]+/, '').replace(/^\(\d+\+?\)\s*/, '').replace(/\d+/g, '#')}`
 
 export function spanText(sec: number): string {
-  if (sec < 120) return `${Math.max(10, Math.round(sec / 10) * 10)}s`
+  if (sec < 120) return `${sec < 60 ? Math.max(5, Math.round(sec / 5) * 5) : Math.round(sec / 10) * 10}s`
   return `${Math.round(sec / 60)} min`
 }
 
