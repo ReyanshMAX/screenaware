@@ -1,16 +1,16 @@
 // Head turned, face lost, and "I was working", through the whole app. The camera is Chromium's fake one and its readings are scripted.
-// No model needed. Needs a build. node tests/tools/facing.mjs <turned|lost> <cdpPort>
+// No model needed. Needs a build. node tests/tools/facing.mjs <turned|lost> <cdpPort> [screenshot folder] [path to a packaged app.asar]
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
-const [, , kind, port, shots] = process.argv
+const [, , kind, port, shots, asar] = process.argv
 process.env.CDP = port
 const { page, sleep } = await import('./cdp.mjs')
 const root = join(import.meta.dirname, '../..'), data = mkdtempSync(join(tmpdir(), 'wr-face-')), sim = join(data, 'sim.json')
 const word = { app: 'Microsoft Word', title: 'Essay - Word', image: relative(data, join(root, 'kill-tests/images/prog1a.png')) }
 writeFileSync(sim, JSON.stringify([{ sec: 15, ...word }, { sec: 999, ...word, idle: 0 }]))
-const app = spawn(join(root, 'node_modules/electron/dist/electron.exe'), [root, `--data=${data}`, `--remote-debugging-port=${port}`, '--use-fake-device-for-media-stream'], { env: { ...process.env, WR_SIM: sim }, stdio: 'ignore' })
+const app = spawn(join(root, 'node_modules/electron/dist/electron.exe'), [asar ?? root, `--data=${data}`, `--remote-debugging-port=${port}`, '--use-fake-device-for-media-stream'], { env: { ...process.env, WR_SIM: sim }, stdio: 'ignore' })
 let bad = 0
 const check = (n, ok) => { console.log(ok ? 'ok   ' : 'FAIL ', `${kind}: ${n}`); if (!ok) bad++ }
 const AHEAD = [true, -5, 19], AWAY = kind === 'lost' ? [false, 0, 0] : [true, -36, 5]

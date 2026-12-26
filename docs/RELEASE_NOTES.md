@@ -2,7 +2,7 @@ screenaware for Windows 10 and 11 (x64).
 
 You set a task, work, and get told when you are off track or stuck. At the end you paste your work and see it checked against your own definition of done.
 
-**Install:** download `screenaware-Setup-0.4.0.exe` and run it. The installer is not signed, so Windows may warn you about an unknown publisher.
+**Install:** download `screenaware-Setup-0.4.1.exe` and run it. The installer is not signed, so Windows may warn you about an unknown publisher.
 
 **AI off** needs nothing else. You mark which apps are part of your task.
 
@@ -18,8 +18,14 @@ ollama pull qwen3-vl:4b-instruct
 - Progress notes are written by a small model and can be worded wrongly. They never affect your scores.
 - With your own API key, the app still judges pictures and writes no progress notes.
 - "Stuck" means nothing on screen has moved. It does not judge progress.
+- The webcam follows your head, not your eyes. Looking at a phone without turning your head is not noticed.
 - The paste check can accept a weak quote. Each quote is shown so you can judge.
 - The session history is stored unencrypted on your PC until you delete it.
+
+**New in 0.4.1**
+- Fixed: with the webcam on, looking away did nothing. It now shows as Drifting after a few seconds and alerts at about 30 seconds, also when you turn so far that your face is hidden.
+- The status window says what the camera sees.
+- If you were working, for example on a second screen, press "I was working" and that position stops counting. Typing while turned counts as work.
 
 **New in 0.4.0**
 - Judges what is on the screen, not which app or site it is. It reads the text in the window, so the same tab going from your essay to shopping is caught.

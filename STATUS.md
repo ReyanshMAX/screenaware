@@ -1,14 +1,14 @@
 # Status
 
-Updated Dec 25, 4:35pm PT. About 21 hours to the GenHacks deadline (Dec 26, 2pm PT).
+Updated Dec 25, 8pm PT. About 18 hours to the GenHacks deadline (Dec 26, 2pm PT).
 
-**Installer:** [v0.4.0](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.4.0), public, unsigned, with the two-speed judging below. Checked before release: the installer holds exactly the tested files, an upgrade from 0.3.0 replaces it (run under a throwaway app ID so the user's own install was not touched), a session from an old version opens, the packaged self-test passes, and a staged local-AI session on the packaged code caught a same-title tab switch.
+**Installer:** [v0.4.1](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.4.1), public, unsigned, with two-speed judging and the webcam fix. Checked before release: the installer holds exactly the tested files, an upgrade from 0.4.0 replaces it (under a throwaway app ID, not on the user's copy), a session from an old version opens, the packaged self-test passes, and looking away alerts at about 30s on the packaged code with scripted head angles.
 
 | Phase | State |
 |---|---|
 | 1. Kill tests | Done |
 | 2. Capture, classification, timeline | Works on staged screenshots. **The real 15-minute session has not happened** |
-| 3. Contract, scores, alerts, webcam | On staged screenshots with local AI, drift fired 87s after the switch and stuck after about 4 minutes of no movement. Webcam: fixed Dec 25 after it stayed silent in the user's first real session with it; on `main`, not in an installer yet, and not yet retried by the user |
+| 3. Contract, scores, alerts, webcam | On staged screenshots with local AI, drift fired 87s after the switch and stuck after about 4 minutes of no movement. Webcam: fixed Dec 25 after it stayed silent in the user's first real session with it; shipped in 0.4.1, not yet retried by the user on a real camera |
 | 4. Session page and paste check | Done. A false criterion came back unverified |
 | 5. Off mode, BYOK, privacy screen | Off mode ran a full session and starts no Ollama. BYOK tested against a mock provider only |
 | 6. Web replay, HUD, packaging | Installer done. Plain replay page live at https://screenaware.vercel.app, deploys on every push, in the bookshelf design |
