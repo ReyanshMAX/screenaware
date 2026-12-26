@@ -63,3 +63,4 @@ Written as work happens, for the Vixentio multi-agent prize. Record who did what
 - The first staged run quietly used the user's own Ollama, because ours took over 20s to start. The limit is now 45s.
 - A review caught that the test chat had an almost empty sidebar. With a realistic one the switch would have been missed. Then a run on a real window named the shopping correctly and still passed it as on task, because the sidebar listed other schoolwork. Both fixed.
 - In a staged session, one ChatGPT tab went from the essay to shoe shopping with the same title. The app called it drifting 6s later and alerted at 87s.
+- Published v0.4.0. The user had installed 0.3.0 themselves, so the upgrade was tested with a second pair of installers under a throwaway app ID, not on their copy.

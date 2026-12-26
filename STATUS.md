@@ -1,8 +1,8 @@
 # Status
 
-Updated Dec 25, 1:10pm PT. About 25 hours to the GenHacks deadline (Dec 26, 2pm PT).
+Updated Dec 25, 4:35pm PT. About 21 hours to the GenHacks deadline (Dec 26, 2pm PT).
 
-**Installer:** [v0.3.0](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.3.0), public, unsigned. The two-speed judging below is on `main` but not in an installer yet.
+**Installer:** [v0.4.0](https://github.com/ReyanshMAX/screenaware/releases/tag/v0.4.0), public, unsigned, with the two-speed judging below. Checked before release: the installer holds exactly the tested files, an upgrade from 0.3.0 replaces it (run under a throwaway app ID so the user's own install was not touched), a session from an old version opens, the packaged self-test passes, and a staged local-AI session on the packaged code caught a same-title tab switch.
 
 | Phase | State |
 |---|---|

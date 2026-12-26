@@ -2,7 +2,7 @@ screenaware for Windows 10 and 11 (x64).
 
 You set a task, work, and get told when you are off track or stuck. At the end you paste your work and see it checked against your own definition of done.
 
-**Install:** download `screenaware-Setup-0.3.0.exe` and run it. The installer is not signed, so Windows may warn you about an unknown publisher.
+**Install:** download `screenaware-Setup-0.4.0.exe` and run it. The installer is not signed, so Windows may warn you about an unknown publisher.
 
 **AI off** needs nothing else. You mark which apps are part of your task.
 
@@ -13,14 +13,19 @@ ollama pull qwen3-vl:4b-instruct
 ```
 
 **Known limits**
-- On the one laptop tested (Core Ultra 7 155U, no graphics card), reading a window took about 31 seconds, and longer the first time.
-- Correct on 20 of 20 test screens, but those were staged. Expect mistakes in real use, and use "Part of my task" when it is wrong.
+- On the one laptop tested (Core Ultra 7 155U, no graphics card), a new window is usually judged within 5 to 10 seconds. The first one after the model loads takes longer. Windows with little text, such as games, take about 30 seconds.
+- Correct on 19 of 20 test screens, and on 26 of 28 harder ones at first sight. All of them were staged, so expect mistakes in real use, and use "Part of my task" when it is wrong.
+- Progress notes are written by a small model and can be worded wrongly. They never affect your scores.
+- With your own API key, the app still judges pictures and writes no progress notes.
 - "Stuck" means nothing on screen has moved. It does not judge progress.
 - The paste check can accept a weak quote. Each quote is shown so you can judge.
 - The session history is stored unencrypted on your PC until you delete it.
 
-**New in 0.3.0**
-- A new home screen: your last 7 days, a start button, and a bookshelf where every session is a book. Click one for that session's own stats.
-- A library with a shelf for each week, and a stats page for 7 days, 30 days or all time.
-- Time is relabeled as soon as an app or page is judged, and every page you visit gets judged, even a short visit.
-- The receipt is gone. Sessions from older versions are kept and show up on the shelf.
+**New in 0.4.0**
+- Judges what is on the screen, not which app or site it is. It reads the text in the window, so the same tab going from your essay to shopping is caught.
+- Much faster with local AI: a check takes about 3 seconds instead of 31.
+- Keeps track of what you are working on. About once a minute it notes what you wrote or read, live and on each session's page.
+- Optional: use a larger model for the progress notes (Settings). It needs a lot more memory.
+- Going back to work shows as Locked in right away.
+
+Sessions and settings from older versions are kept.
