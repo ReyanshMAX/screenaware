@@ -70,4 +70,6 @@ Written as work happens, for the Vixentio multi-agent prize. Record who did what
 - Kill test 3 had only measured the detector. What the app did with it was broken: a turned head settled at 60 of the 100 needed for an alert, a lost face counted for nothing until 2 minutes without input, and an alert fired over open work would have been cleared a second later. A unit test even asserted that a turned head never alerts.
 - Fixed all of it, showed the camera's view in the status window, and added "I was working" for false alarms. `node tests/tools/facing.mjs <turned|lost> <port>` runs it through the whole app with scripted head angles.
 - Eye tracking was offered and started, then dropped by the user as not useful right now. No code was written.
+- Claude's upgrade test removed the user's installed copy. The throwaway uninstaller could not see its own registry entry (the app Claude runs in has a private registry view), so it fell back to the default folder, `Programs\screenaware`. Session data was not touched. Checked that 0.4.1 installs normally over the missing copy.
+- Rule from now on: never run a test uninstaller on this machine. Delete the test folder and registry keys by name.
 - Published v0.4.1.
